@@ -368,6 +368,7 @@ body.light #board{background:#2a2c3a}
 body.light .subnav button.on{background:#fff}
 .hpane,.tpane,.dpane{display:none}
 #levelQ{display:none!important}
+#handSeg[style*="none"],#gtrSeg[style*="none"]{display:none!important}
 .hpane.show,.tpane.show,.dpane.show{display:block}
 .searchRow{position:relative;margin-top:2px}
 .chips.sub .chip{font-size:.82rem;min-height:32px;padding:4px 12px}
@@ -419,7 +420,6 @@ details.set[open]{padding-bottom:12px}
 body.light .etKeys button.blk{background:#2a2c3a}
 .etKeys button.good{background:var(--ok);color:#0b1b10;border-color:transparent}
 .etKeys button.bad{background:var(--bad);color:#fff;border-color:transparent}
-#bandBtn.on,#bandBtn2.on{background:var(--r);color:#0b1b10}
 .genreSel{font-size:.8rem;padding:2px 6px;min-height:30px;max-width:11em}
 @media (max-width:560px){.rgrid{grid-template-columns:repeat(2,1fr)}.hseg .lg{display:none}.hseg{order:6}.rpct{font-size:2.1rem}}
 @media (orientation:landscape) and (max-height:560px){
@@ -596,9 +596,13 @@ body.light .etKeys button.blk{background:#2a2c3a}
         <button data-hand="b" title="Both hands">Both</button>
         <button data-hand="r" title="Right hand only">R<span class="lg">ight</span></button>
       </div>
+      <div class="seg hseg" id="gtrSeg" role="group" aria-label="Guitar style" style="display:none">
+        <button data-gs="chords" title="Strum the chords">Strum</button>
+        <button data-gs="pick" title="Fingerpick the chords">Pluck</button>
+        <button data-gs="notes" title="Pick out the melody note by note">Melody</button>
+      </div>
       <div class="pact">
         <button id="restart" class="icon ghost" aria-label="Restart"><svg class="i"><use href="#i-restart" xlink:href="#i-restart"/></svg></button>
-        <button id="bandBtn" class="icon ghost" aria-label="Backing band (drums and bass)" title="Backing band"><svg class="i"><use href="#i-drum" xlink:href="#i-drum"/></svg></button>
         <div id="micLive" class="micLive" style="display:none" title="What the mic hears"><span class="lvl"><i></i></span><b></b><small></small></div>
         <button id="micBtn2" class="icon ghost" aria-label="Microphone"><svg class="i"><use href="#i-micoff" xlink:href="#i-micoff"/></svg></button>
         <button id="toolsBtn" class="icon ghost" aria-label="Practice tools"><svg class="i"><use href="#i-sliders" xlink:href="#i-sliders"/></svg></button>
@@ -664,14 +668,6 @@ body.light .etKeys button.blk{background:#2a2c3a}
         </div>
       </div>
       <div class="dpane" data-dpane="extra">
-        <div class="ctrl">
-          <div class="lbl"><span>Backing band</span><span id="bandInfo">from this song’s chords</span></div>
-          <div class="row">
-            <button id="bandBtn2" class="small"><svg class="i"><use href="#i-drum" xlink:href="#i-drum"/></svg>Backing band</button>
-            <label class="hint">Style <select id="bandStyle"><option value="pop">Pop</option><option value="rock">Rock</option><option value="ballad">Ballad</option><option value="waltz">Waltz (3 beats)</option><option value="swing">Swing</option></select></label>
-            <label class="hint">Volume <input type="range" id="bandVol" min="0" max="100" value="60" style="width:110px"></label>
-          </div>
-        </div>
         <div class="ctrl">
           <div class="lbl"><span>Beat and hints</span><span id="beatInfo"></span></div>
           <div class="row">
@@ -961,6 +957,24 @@ function chordVersion(s){
   s._cv={...s,notes:r.notes,chords:list,capo:r.capo,beat,orig:s,
     tip:(r.capo?'Put a capo on fret '+r.capo+'. ':'')+'Strum each chord when it lights up. Chords worked out from the song’s notes, so they are a close guess.'};
   return s._cv;
+}
+
+/* ---------- Guitar fingerpicking: each chord becomes a picked pattern (thumb on the bass, fingers on the high strings) ---------- */
+function pickVersion(cs){
+  if(cs._pv)return cs._pv;if(!cs.chords||!cs.notes||!cs.notes.length)return null;
+  const beat=cs.beat||.6,step=beat/2,capo=cs.capo||0,out=[];
+  /* thumb alternates between the two lowest strings of the shape, fingers roll over the top three */
+  const PAT=['b','t1','t2','t3','a','t3','t2','t1'];
+  for(const n of cs.notes){if(!n.c||!CHORDS[n.c])continue;
+    const v=chordMidis(n.c).map(m=>m+capo);if(v.length<4)continue;
+    const top=v.slice(-3),pick={b:v[0],a:v[1],t1:top[0],t2:top[1],t3:top[2]};
+    const k=Math.max(1,Math.round(n.d/step));
+    for(let i=0;i<k;i++){const r=PAT[i%PAT.length],m=pick[r];out.push({m,t:n.t+i*step,d:Math.min(n.d-i*step,step*(r==='b'||r==='a'?2:1.4))*.95,h:r==='b'||r==='a'?'l':'r',ch:n.c});}
+  }
+  if(!out.length)return null;
+  cs._pv={...cs,chords:undefined,notes:out,beat,chordSrc:cs,orig:cs.orig,pickChords:cs.notes,
+    tip:(capo?'Put a capo on fret '+capo+'. ':'')+'Fingerpicking: hold the chord shape, pluck the low bass string with your thumb and the high strings with your fingers, one at a time.'};
+  delete cs._pv.chords;return cs._pv;
 }
 
 /* ---------- Courses: units sorted by difficulty (Beginner → Easy → Medium → Hard) ----------
@@ -2289,8 +2303,11 @@ async function openSong(s,lesson){
 }
 function load(songObj,lesson){
   endFix(true);if(S.queue&&S.queue.keys[S.queue.i]!==songObj.key)S.queue=null;$('plPanel').style.display='none';
-  if(songObj.orig&&(S.inst!=='guitar'||SET.gtrStyle==='notes'))songObj=songObj.orig;
-  if(S.inst==='guitar'&&!lesson&&!songObj.chords&&SET.gtrStyle!=='notes'){const cv=chordVersion(songObj);if(cv)songObj=cv;}
+  /* back to the song as written, then dress it for guitar: plucked melody, fingerpicking or strummed chords */
+  if(songObj.chordSrc)songObj=songObj.chordSrc;if(songObj.orig)songObj=songObj.orig;
+  if(S.inst==='guitar'&&!lesson){const st=gtrStyleFor(songObj);
+    if(st!=='notes'&&!songObj.chords){const cv=chordVersion(songObj);if(cv)songObj=cv;}
+    if(st==='pick'||(st==='notes'&&songObj.chords)){const pv=songObj.chords&&pickVersion(songObj);if(pv)songObj=pv;}}
   S.song=songObj;S.lesson=lesson||null;S.loopA=S.loopB=null;
   ensureSound(S.inst==='guitar'||songObj.chords?'guitar':'piano');
   showView('player');
@@ -2308,9 +2325,10 @@ function load(songObj,lesson){
   S.beat=songObj.beat||estimateBeat(songObj.notes.filter(n=>!n.c)) ;
   if(songObj.chords&&!songObj.orig)S.beat=.6;
   viewUi();
-  const gs=$('gtrStyle');gs.style.display=(S.inst==='guitar'&&!lesson&&(!songObj.chords||songObj.orig))?'':'none';
-  gs.innerHTML=songObj.orig?ICON('guitar')+'Chords'+(songObj.capo?' · capo '+songObj.capo:''):ICON('music')+'Melody';
-  gs.setAttribute('aria-label',songObj.orig?'Playing chords. Tap to play the melody instead':'Playing the melody. Tap to strum chords instead');
+  const gs=$('gtrStyle');gs.style.display=(S.inst==='guitar'&&!lesson)?'':'none';
+  const st=songObj.chordSrc?'pick':songObj.chords?'chords':'notes';
+  gs.innerHTML=st==='pick'?ICON('guitar')+'Fingerpicking'+(songObj.capo?' · capo '+songObj.capo:''):st==='chords'?ICON('guitar')+'Strummed chords'+(songObj.capo?' · capo '+songObj.capo:''):ICON('music')+'Melody';
+  gs.setAttribute('aria-label','Guitar style: '+gs.textContent+'. Tap to switch');
   favUi();
   if(songObj.key&&!lesson){const r=store.get('recent',[]).filter(k=>k!==songObj.key);r.unshift(songObj.key);store.set('recent',r.slice(0,30));}
   $('credit').innerHTML=songObj.lib?esc(songObj.title)+' – '+esc(songObj.composer)+'. Notes: '+(songObj.lib.src==='openscore'?'<a target="_blank" rel="noopener" href="https://github.com/OpenScore/Lieder">OpenScore Lieder</a> (sung melody in the right hand, piano bass in the left)':songObj.lib.u?'<a target="_blank" rel="noopener" href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id='+songObj.lib.u+'">Mutopia Project</a>':'Mutopia Project (mutopiaproject.org)')+', licence '+esc(songObj.lib.lic)+(songObj.lib.by?', typeset by '+esc(songObj.lib.by):'')+'. Easier levels are simplified automatically from the full score.':'';
@@ -3096,7 +3114,22 @@ $('offAll').onclick=async()=>{
   m.textContent=ok===packs?'All '+LIB.length+' library songs are saved for offline use.':'Saved '+ok+' of '+packs+' song packs. Connect to the internet and try again for the rest.';b.disabled=false;
 };
 $('viewSel').onchange=e=>{if(S.inst==='piano')SET.viewP=e.target.value;else SET.viewG=e.target.value;saveSet();};
-$('gtrStyle').onclick=()=>{SET.gtrStyle=S.song&&S.song.orig?'notes':'chords';saveSet();const o=S.song&&(S.song.orig||S.song);if(o){hush();load(o);}};
+$('gtrStyle').onclick=()=>{if(!S.song)return;const cur=S.song.chordSrc?'pick':S.song.chords?'chords':'notes';
+  let base=S.song;if(base.chordSrc)base=base.chordSrc;if(base.orig)base=base.orig;const hasMel=!base.chords;
+  const order=hasMel?['notes','pick','chords']:['pick','chords'];const nx=order[(order.indexOf(cur)+1)%order.length];
+  const k=base.key||base.title,p=store.get('songPrefs',{});p[k]=Object.assign(p[k]||{},{gs:nx});store.set('songPrefs',p);
+  toast({pick:'Fingerpicking: thumb on the bass, fingers pick the high strings',chords:'Strummed chords',notes:'Plucked melody: single notes'}[nx]);
+  hush();load(base);};
+/* which guitar style suits a song: pieces written for guitar and gentle classical or ballad pieces are plucked,
+   folk songs, hymns, carols and pop-style songs are strummed. You can switch any song with the style button. */
+function gtrStyleFor(s){
+  const p=(store.get('songPrefs',{})[s.key||s.title]||{}).gs;if(p)return p;
+  if(s.chords)return /Rising Sun|Canon/i.test(s.title)?'pick':'chords';
+  if(s.inst==='guitar')return 'notes';
+  const g=String(s.genre||''),t=String(s.title||'');
+  if(/Classical|Baroque|Romantic|Renaissance|Technique|Modern/i.test(g)||/nocturne|prelude|etude|study|lullaby|berceuse|waltz|valse|romance|gymnop|arabesque|minuet|menuet|bourr|sarabande|allemande|courante|gigue|lute|air\b|ballade/i.test(t))return 'pick';
+  return 'chords';
+}
 $('tabPiano').onclick=()=>pick('piano');
 $('tabGuitar').onclick=()=>pick('guitar');
 $('back').onclick=home;
@@ -3249,8 +3282,8 @@ function chordSvg(name,big){
 var chordCur=null;
 function renderChordCharts(){
   const box=$('chordCharts');if(!box)return;box.textContent='';chordCur=null;
-  if(!S.song||!S.song.chords||S.inst!=='guitar'){box.style.display='none';return;}
-  const names=[...new Set(S.song.notes.map(n=>n.c).filter(c=>c&&CHORDS[c]))];if(!names.length){box.style.display='none';return;}
+  if(!S.song||!(S.song.chords||S.song.pickChords)||S.inst!=='guitar'){box.style.display='none';return;}
+  const names=[...new Set(S.song.notes.map(n=>n.c||n.ch).filter(c=>c&&CHORDS[c]))];if(!names.length){box.style.display='none';return;}
   box.style.display='';
   const head=document.createElement('div');head.className='ccHead';head.innerHTML='<b>Chord charts</b><small>Numbers are fingers: 1 index, 2 middle, 3 ring, 4 pinky. × = don’t play, ○ = open string.'+(S.song.capo?' Capo on fret '+S.song.capo+': shapes are shown as you finger them.':'')+'</small>';
   const row=document.createElement('div');row.className='ccRow';
@@ -3258,12 +3291,12 @@ function renderChordCharts(){
   box.append(head,row);
 }
 function chordNow(){
-  if(!S.song||!S.song.chords)return null;
-  if(S.mode==='practice'&&S.waiting&&S.waiting[0])return S.waiting[0].c;
-  let c=null;for(const n of S.notes){if(n.t<=S.time+.05)c=n.c;else break;}return c||(S.notes[0]&&S.notes[0].c);
+  if(!S.song||!(S.song.chords||S.song.pickChords))return null;
+  if(S.mode==='practice'&&S.waiting&&S.waiting[0])return S.waiting[0].c||S.waiting[0].ch;
+  let c=null;for(const n of S.notes){if(n.t<=S.time+.05)c=n.c||n.ch;else break;}return c||(S.notes[0]&&(S.notes[0].c||S.notes[0].ch));
 }
 setInterval(()=>{if(currentView!=='player')return;const c=chordNow();if(c===chordCur)return;chordCur=c;
-  let nx=null;if(S.song&&S.song.chords){const i=S.notes.findIndex(n=>n.t>(S.mode==='practice'&&S.waiting&&S.waiting[0]?S.waiting[0].t:S.time+.05)&&n.c!==c);if(i>=0)nx=S.notes[i].c;}
+  let nx=null;if(S.song&&(S.song.chords||S.song.pickChords)){const i=S.notes.findIndex(n=>n.t>(S.mode==='practice'&&S.waiting&&S.waiting[0]?S.waiting[0].t:S.time+.05)&&(n.c||n.ch)!==c);if(i>=0)nx=S.notes[i].c||S.notes[i].ch;}
   document.querySelectorAll('#chordCharts .cc').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.classList.toggle('nx',!on&&b.dataset.c===nx);if(on&&b.parentElement.scrollWidth>b.parentElement.clientWidth)b.parentElement.scrollTo({left:b.offsetLeft-b.parentElement.clientWidth/2+b.clientWidth/2,behavior:'smooth'});});},150);
 function renderChordLib(){
   const det=$('chordLib');if(!det)return;det.style.display=S.inst==='guitar'?'':'none';if(S.inst!=='guitar'||det._wired)return;det._wired=true;
@@ -3497,14 +3530,14 @@ const _showView0=showView;
 showView=function(v){const was=currentView;_showView0(v);if(was!==v&&v!=='player')window.scrollTo(0,0);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v||(v==='player'&&b.dataset.view==='home')||(v==='check'&&b.dataset.view==='tuner')));
   if(v==='train')trainInit();
-  if(v!=='player'){bandStop();hideResult();}
+  if(v!=='player'){hideResult();}
   if(v==='me')renderHist();
 };
 $('calOpen2').onclick=()=>{showView('check');};
 
 /* ---------- Player: hands bar, drawer tabs, transpose ---------- */
 function handUi(){
-  const show=$('hands').style.display!=='none'&&$('hands').parentElement.style.display!=='none';
+  const show=S.inst==='piano'&&$('hands').style.display!=='none'&&$('hands').parentElement.style.display!=='none';
   $('handSeg').style.display=show?'':'none';$('handCtrl').style.display=show?'':'none';
   document.querySelectorAll('#handSeg [data-hand]').forEach(b=>b.classList.toggle('on',b.dataset.hand===$('hands').value));
 }
@@ -3536,8 +3569,8 @@ prepare=function(){
 const _load0=load;
 load=function(songObj,lesson){
   const p=(songObj&&songObj.key&&store.get('songPrefs',{})[songObj.key])||{};S.tr=lesson?0:(p.tr||0);
-  hideResult();bandStop();
-  _load0(songObj,lesson);handUi();trUi();bandUi();
+  hideResult();
+  _load0(songObj,lesson);handUi();trUi();
   if(innerWidth<700)$('tools').open=false;
 };
 const _viewMode0=viewMode;viewMode=function(){return S.song&&S.song.sight?'sheet':_viewMode0();};
@@ -3590,7 +3623,7 @@ heard=function(m,src){
     if(best){best._tm=1;(S.tim=S.tim||[]).push((S.time-lat-best.t)/speed());}
   }
 };
-const _restart0=restart;restart=function(){hideResult();S.tim=[];_restart0();if(S.mode==='practice')bandStop();};
+const _restart0=restart;restart=function(){hideResult();S.tim=[];_restart0();};
 
 function showResult(pct,stars){
   const box=$('result');if(!box||!S.song)return;
@@ -3630,7 +3663,6 @@ const _finish0=finish;
 finish=function(){
   if(S.done)return;const mode=S.mode;
   _finish0();
-  bandStop();
   if(mode==='listen'){say('That\'s the song. Now try <b>Wait mode</b>.');return;}
   const pct=S.total?Math.max(0,Math.round(100*S.hit/(S.total+(mode==='practice'?S.wrong:Math.max(0,S.wrong-S.total*.2))))):0;
   const stars=pct>=90?3:pct>=70?2:pct>=40?1:0;
@@ -3733,102 +3765,26 @@ function earMic(m,now){
   ET.lastM=m;ET.lastAt=now;etInput(m,'mic',document.querySelector('#etKeys button[data-m="'+m+'"]'));
 }
 
-/* ---------- Backing band: drums and bass made from this song's own chords ---------- */
-const BAND={on:!!SET.band,gain:null,noise:null,steps:null,chords:null,lastStep:null};
-function bandUi(){
-  const ok=S.song&&!S.lesson;$('bandBtn').style.display=ok?'':'none';
-  [$('bandBtn'),$('bandBtn2')].forEach(b=>b&&b.classList.toggle('on',BAND.on&&ok));
-  $('bandStyle').value=SET.bandStyle||'pop';$('bandVol').value=SET.bandVol!=null?SET.bandVol:60;
-  BAND.chords=null;
-}
-function bandToggle(){audio();BAND.on=!BAND.on;SET.band=BAND.on;saveSet();bandUi();
-  if(BAND.on){toast(S.mode==='practice'?'Backing band on. It plays along in Listen and Play in time.':'Backing band on: drums and bass from this song’s chords');if(S.mode==='practice')setMode('play');}
-  else{bandStop();toast('Backing band off');}}
-$('bandBtn').onclick=bandToggle;$('bandBtn2').onclick=bandToggle;
-$('bandStyle').onchange=()=>{SET.bandStyle=$('bandStyle').value;saveSet();BAND.chords=null;};
-$('bandVol').oninput=()=>{SET.bandVol=+$('bandVol').value;saveSet();if(BAND.gain)BAND.gain.gain.value=bandLevel();};
-const bandLevel=()=>.9*Math.pow((SET.bandVol!=null?SET.bandVol:60)/100,1.5);
-function bandStop(){BAND.lastStep=null;}
-/* the chord for each bar, worked out from the song's notes (or its chord names) */
-function bandChords(){
-  const beat=S.beat||.5,style=SET.bandStyle||'pop',bpb=style==='waltz'?3:4,bar=beat*bpb,end=S.end||0;
-  const src=S.song.chords?S.notes:S.notes.filter(n=>n.m!=null);
-  const bars=Math.max(1,Math.ceil((end+.01)/bar)),out=[];let prev=null;
-  for(let i=0;i<bars;i++){
-    const a=i*bar,b=a+bar;
-    if(S.song.chords){const n=src.filter(x=>x.t<b&&x.t+x.d>a)[0]||null;if(n&&n.c){const ms=chordMidis(n.c);const r=ms[0]%12;out.push({root:r,third:((ms.find(x=>[3,4].includes(((x-ms[0])%12+12)%12))||ms[0]+4)-ms[0])%12,ok:true});prev=out[out.length-1];continue;}out.push(prev||{root:0,third:4});continue;}
-    const h=new Array(12).fill(0);let low=null;
-    for(const n of src){if(n.t>=b||n.t+n.d<=a)continue;const w=Math.min(b,n.t+n.d)-Math.max(a,n.t);h[n.m%12]+=w*(n.t>=a-.02&&n.t<a+beat?1.5:1);if(low==null||n.m<low.m)low=n;}
-    if(low)h[low.m%12]+=bar*.6;
-    let best=null,bs=-1;
-    for(let r=0;r<12;r++)for(const q of [4,3]){const s=h[r]*1.2+h[(r+q)%12]+h[(r+7)%12]*.9-.4*(h[(r+1)%12]+h[(r+q+(q===4?-1:1))%12]+h[(r+6)%12]);if(s>bs){bs=s;best={root:r,third:q};}}
-    if(bs<=0.05&&prev)best=prev;
-    out.push(best||{root:0,third:4});prev=out[out.length-1];
-  }
-  return {beat,bpb,bar,style,chords:out};
-}
-function bandNoise(){if(BAND.noise)return BAND.noise;const a=audio(),len=a.sampleRate*.5,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;BAND.noise=b;return b;}
-function bandOut(){const a=audio();if(!BAND.gain||BAND.gain.context!==a){BAND.gain=a.createGain();BAND.gain.connect(master);}BAND.gain.gain.value=bandLevel();return BAND.gain;}
-function drum(kind,when,vol=1){
-  const a=audio(),out=bandOut(),t=a.currentTime+Math.max(0,when);
-  if(kind==='kick'){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.9*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(out);o.start(t);o.stop(t+.35);return;}
-  const n=a.createBufferSource();n.buffer=bandNoise();const f=a.createBiquadFilter(),g=a.createGain();
-  if(kind==='snare'){f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;g.gain.setValueAtTime(.5*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
-    const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(160,t+.08);og.gain.setValueAtTime(.25*vol,t);og.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(og);og.connect(out);o.start(t);o.stop(t+.12);}
-  else{f.type='highpass';f.frequency.value=7000;const len=kind==='open'?.22:.05;g.gain.setValueAtTime(.22*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);}
-  n.connect(f);f.connect(g);g.connect(out);n.start(t);n.stop(t+.3);
-}
-function bassNote(m,when,dur){
-  const a=audio(),out=bandOut(),t=a.currentTime+Math.max(0,when);
-  const o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();
-  o.type='sawtooth';o2.type='sine';const hz=440*Math.pow(2,(m-69)/12);o.frequency.value=hz;o2.frequency.value=hz;
-  f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(260,t+Math.min(.4,dur));f.Q.value=2;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.012);g.gain.setTargetAtTime(.3,t+.05,.15);g.gain.setTargetAtTime(0,t+dur*.92,.03);
-  o.connect(f);o2.connect(f);f.connect(g);g.connect(out);o.start(t);o2.start(t);o.stop(t+dur+.2);o2.stop(t+dur+.2);
-  markApp(m,dur+.2);
-}
-const PAT={
-  pop:{k:[0,4],s:[2,6],h:[0,1,2,3,4,5,6,7],b:[[0,0,2],[3,0,1],[4,7,2],[6,0,2]]},
-  rock:{k:[0,3,4],s:[2,6],h:[0,1,2,3,4,5,6,7],b:[[0,0,1],[1,0,1],[2,0,1],[3,0,1],[4,0,1],[5,0,1],[6,7,1],[7,0,1]]},
-  ballad:{k:[0,5],s:[4],h:[0,2,4,6],b:[[0,0,4],[4,7,4]]},
-  waltz:{k:[0],s:[2,4],h:[0,2,4],b:[[0,0,2],[2,7,2],[4,7,2]]},
-  swing:{k:[0,4],s:[2,6],h:[0,2,3,4,6,7],b:[[0,0,2],[2,'3',2],[4,7,2],[6,'a',2]]}
-};
-function bandTick(){
-  if(!BAND.on||!S.song||!S.playing||S.done||S.mode==='practice'||currentView!=='player'||S.lesson)return;
-  if(!BAND.chords)BAND.chords=bandChords();
-  const C=BAND.chords,sp=speed(),half=C.beat/2,steps=C.bpb*2,t=S.time+.06*sp;
-  if(t<0){BAND.lastStep=null;return;}
-  const step=Math.floor(t/half+1e-6);
-  if(BAND.lastStep===step)return;
-  if(BAND.lastStep!=null&&step<BAND.lastStep){BAND.lastStep=step;return;}
-  const from=BAND.lastStep==null?step:BAND.lastStep+1;BAND.lastStep=step;
-  for(let st=Math.max(from,step-2);st<=step;st++){
-    if(st*half>S.end+.05)continue;
-    const p=PAT[C.style]||PAT.pop,i=st%steps,barN=Math.floor(st/steps),ch=C.chords[Math.min(C.chords.length-1,barN)];
-    const swingOff=C.style==='swing'&&i%2===1?half*.33/sp:0;
-    const when=(st*half-S.time)/sp+swingOff;
-    if(p.k.includes(i))drum('kick',when);
-    if(p.s.includes(i))drum('snare',when,C.style==='ballad'?.6:1);
-    if(p.h.includes(i))drum(i===steps-1&&C.style==='rock'?'open':'hat',when,i%2?.6:1);
-    if(barN===0&&i===0&&st>0)drum('open',when,.5);
-    for(const [pos,iv,len] of p.b)if(pos===i){
-      let m=36+((ch.root+ (typeof iv==='number'?iv:iv==='3'?ch.third:(ch.root===0?11:-1)))%12+12)%12;
-      if(typeof iv==='string'&&iv==='a'){const nx=C.chords[Math.min(C.chords.length-1,barN+1)]||ch;m=36+((nx.root-1)%12+12)%12;}
-      if(m>47)m-=12;bassNote(m,when,len*half/sp*.95);
-    }
-  }
-}
-(function(){const f0=frame;})();
-const _countPractice0=countPractice;countPractice=function(dt){_countPractice0(dt);bandTick();};
+
 
 /* mode name in messages */
 const _say0=say;say=function(h){_say0(String(h).replace('Play the lit note. The song waits for you.','Wait mode: play the lit note. The song waits for you.').replace('Play the lit chord. The song waits for you.','Wait mode: play the lit chord. The song waits for you.'));};
 
 BACKUP_KEYS.push('hist','srStats','srCount','homeTab');
 $('back').onclick=()=>home();
+/* guitar: Strum / Pluck / Melody for every song */
+function gtrSegUi(){const seg=$('gtrSeg');const ok=S.song&&S.inst==='guitar'&&!S.lesson;seg.style.display=ok?'':'none';if(S.inst==='guitar'){$('handSeg').style.display='none';}if(!ok)return;
+  let base=S.song;if(base.chordSrc)base=base.chordSrc;if(base.orig)base=base.orig;
+  const cur=S.song.chordSrc?'pick':S.song.chords?'chords':'notes';
+  seg.querySelector('[data-gs=notes]').style.display=base.chords?'none':'';
+  seg.querySelectorAll('[data-gs]').forEach(x=>x.classList.toggle('on',x.dataset.gs===cur));
+  $('gtrStyle').style.display='none';$('handSeg').style.display='none';$('handCtrl').style.display='none';}
+document.querySelectorAll('#gtrSeg [data-gs]').forEach(x=>x.onclick=()=>{if(!S.song)return;audio();let base=S.song;if(base.chordSrc)base=base.chordSrc;if(base.orig)base=base.orig;
+  const k=base.key||base.title,p=store.get('songPrefs',{});p[k]=Object.assign(p[k]||{},{gs:x.dataset.gs});store.set('songPrefs',p);
+  toast({pick:'Pluck: thumb on the bass, fingers pick the high strings',chords:'Strum the chords',notes:'Melody: pick out the tune note by note'}[x.dataset.gs]);hush();load(base);});
+const _load13=load;load=function(a,b){_load13(a,b);gtrSegUi();};
 
-window.__app={get mic(){return mic},showResult,sightGo,etNew,ET,BAND,bandChords,guessGenre,homeTabs,startMic,noteCheck,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
+window.__app={get mic(){return mic},showResult,sightGo,etNew,ET,guessGenre,homeTabs,startMic,noteCheck,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;
 window.__pianoState=()=>PIANO.state+':'+PIANO.bufs.size;window.__guitarState=()=>GUITAR.state+':'+GUITAR.bufs.size;
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;

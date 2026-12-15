@@ -368,6 +368,9 @@ body.light #board{background:#2a2c3a}
 body.light .subnav button.on{background:#fff}
 .hpane,.tpane,.dpane{display:none}
 #levelQ{display:none!important}
+@media (max-width:1000px){#restart{display:none!important}}
+#ppBtn{background:var(--r);color:#0b1b10;border-color:transparent;border-radius:50%;min-width:44px;min-height:44px}
+#ppBtn.on{background:var(--card2);color:var(--text);border:1px solid var(--line2)}
 #handSeg[style*="none"],#gtrSeg[style*="none"]{display:none!important}
 .hpane.show,.tpane.show,.dpane.show{display:block}
 .searchRow{position:relative;margin-top:2px}
@@ -429,6 +432,30 @@ body.light .etKeys button.blk{background:#2a2c3a}
   .hseg button{min-height:34px;padding:4px 8px}
 }
 @media (orientation:landscape) and (max-height:560px) and (max-width:900px){.hseg .lg{display:none}}
+/* ---------- music.16: calmer, cleaner ---------- */
+.goal{padding:9px 14px!important;margin-top:6px!important;background:var(--card)!important}
+.goalTxt{font-size:.86rem!important}
+.goalMeter{height:5px!important;margin-top:6px!important}
+.cont{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(46,211,183,.14),rgba(122,168,255,.10));border:1px solid var(--line2);border-radius:var(--rad);padding:10px 14px;margin:2px 0 12px;cursor:pointer}
+.cont .cplay{width:40px;height:40px;border-radius:50%;background:var(--r);color:#0b1b10;display:flex;align-items:center;justify-content:center;flex:none}
+.cont .ctx{flex:1;min-width:0}
+.cont .ctx small{display:block;color:var(--dim);font-size:.75rem;font-weight:600;letter-spacing:.02em}
+.cont .ctx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont .cbar{display:block;height:4px;border-radius:2px;background:var(--line2);margin-top:6px;overflow:hidden}
+.cont .cbar i{display:block;height:100%;background:var(--r)}
+.cont .ctime{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:650}
+.ccPair{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.ccPair .cc.on{outline:2px solid var(--r)}
+.ccBig{text-align:center;margin:4px 0 8px}
+.ccBig span{display:block;font-size:3.4rem;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ccBig small{color:var(--dim)}
+.hint{line-height:1.5}
+.panel{box-shadow:none}
+.panel>b:first-child{font-size:1.02rem;letter-spacing:-.01em}
+#songCount{font-size:.82rem;margin:2px 0 8px}
+.chips{gap:6px}
+.chip{font-size:.88rem}
+h2{letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -471,6 +498,8 @@ body.light .etKeys button.blk{background:#2a2c3a}
   <symbol id="i-drum" viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="8" ry="3.2"/><path d="M4 9v7c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V9"/><path d="M7 3l4 5M17 3l-4 5"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2" fill="currentColor"/></symbol>
  </defs>
 </svg>
 
@@ -503,6 +532,7 @@ body.light .etKeys button.blk{background:#2a2c3a}
       <button data-ht="chords" id="htChords" style="display:none">Chord charts</button>
     </div>
     <div class="hpane show" data-pane="songs">
+      <div id="contCard" class="cont" role="button" tabindex="0" style="display:none"></div>
       <div class="searchRow"><input id="search" type="search" placeholder="Search songs or composers" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips" id="shelves"></div>
       <div class="chips sub" id="levels"></div>
@@ -548,6 +578,7 @@ body.light .etKeys button.blk{background:#2a2c3a}
     <div class="subnav" id="trainTabs" role="tablist" aria-label="Train">
       <button data-tt="sight" class="on">Sight-reading</button>
       <button data-tt="ear">Ear training</button>
+      <button data-tt="cc">Chord changes</button>
     </div>
     <div class="tpane show" data-tpane="sight">
       <div class="panel">
@@ -579,6 +610,21 @@ body.light .etKeys button.blk{background:#2a2c3a}
         <div id="etKeys" class="etKeys"></div>
       </div>
     </div>
+    <div class="tpane" data-tpane="cc">
+      <div class="panel">
+        <b>Chord-change trainer</b>
+        <p class="hint">Switch between two chords as many times as you can in one minute. Strum once on each chord. With the mic on, the app counts every clean change. Without it, tap the big button each time you change.</p>
+        <div class="row wrap">
+          <label class="hint">From <select id="ccA"></select></label>
+          <label class="hint">To <select id="ccB"></select></label>
+          <label class="hint">Time <select id="ccTime"><option value="30">30 seconds</option><option value="60" selected>1 minute</option></select></label>
+        </div>
+        <div class="ccPair" id="ccPair"></div>
+        <div class="ccBig"><span id="ccCount">0</span><small id="ccClock">changes</small></div>
+        <div class="row" style="justify-content:center"><button id="ccGo" class="primary"><svg class="i"><use href="#i-play" xlink:href="#i-play"/></svg>Start</button><button id="ccTap" class="small">I changed</button></div>
+        <p class="hint" id="ccBest" style="text-align:center"></p>
+      </div>
+    </div>
   </section>
 
   <!-- ============ Player ============ -->
@@ -602,6 +648,8 @@ body.light .etKeys button.blk{background:#2a2c3a}
         <button data-gs="notes" title="Pick out the melody note by note">Melody</button>
       </div>
       <div class="pact">
+        <button id="ppBtn" class="icon tp" aria-label="Play"><svg class="i"><use href="#i-play" xlink:href="#i-play"/></svg></button>
+        <button id="stopBtn" class="icon ghost" aria-label="Stop and go back to the start"><svg class="i"><use href="#i-stop" xlink:href="#i-stop"/></svg></button>
         <button id="restart" class="icon ghost" aria-label="Restart"><svg class="i"><use href="#i-restart" xlink:href="#i-restart"/></svg></button>
         <div id="micLive" class="micLive" style="display:none" title="What the mic hears"><span class="lvl"><i></i></span><b></b><small></small></div>
         <button id="micBtn2" class="icon ghost" aria-label="Microphone"><svg class="i"><use href="#i-micoff" xlink:href="#i-micoff"/></svg></button>
@@ -635,6 +683,7 @@ body.light .etKeys button.blk{background:#2a2c3a}
             <button id="faster" class="icon" aria-label="Faster"><svg class="i"><use href="#i-plus" xlink:href="#i-plus"/></svg></button>
             <output id="speedOut">100%</output>
           </div>
+          <div class="row" style="margin-top:8px"><button id="tapBtn" class="small">Tap the tempo</button><button id="sp100" class="small">Back to 100%</button><span class="hint" id="tapInfo" style="margin:0"></span></div>
           <span style="display:none"><button id="slowerQ"></button><output id="speedQ"></output><button id="fasterQ"></button></span>
         </div>
         <div class="ctrl" id="trCtrl">
@@ -763,6 +812,10 @@ body.light .etKeys button.blk{background:#2a2c3a}
       <p class="hint"><label><input type="checkbox" id="setNames" checked> Show note names on keys</label></p>
       <p class="hint"><label><input type="checkbox" id="setGrand" checked> Grand piano sound (real recordings of a concert grand). Turn off for the simple built-in tone.</label></p>
       <p class="hint"><label><input type="checkbox" id="setRealGuitar" checked> Real acoustic guitar sound (recorded guitar, also used by the tuner). Turn off for the simple built-in pluck.</label></p>
+      </details>
+      <details class="set"><summary><svg class="i"><use href="#i-metro" xlink:href="#i-metro"/></svg>Practice</summary>
+        <p class="hint"><label>Every song starts at <select id="setDefSpeed"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="90">90%</option><option value="100" selected>100% (normal)</option><option value="110">110%</option><option value="120">120%</option></select> speed</label></p>
+        <p class="hint">Slowing down or speeding up inside a song only lasts until you open the next song.</p>
       </details>
       <details class="set"><summary><svg class="i"><use href="#i-sun" xlink:href="#i-sun"/></svg>Look</summary>
         <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
@@ -2006,8 +2059,15 @@ const sensToThr=s=>0.0025*Math.pow(40,(100-s)/100); /* slider 100 = very sensiti
 let mic=null;
 /* iPhone: keep sound playing with the silent switch on, and use a recording-friendly session while the mic is on */
 function setSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t;}catch(e){}}
+let micKeep=null,micBusy=null;
 async function startMic(){
   if(mic) return true;
+  if(micBusy)return micBusy;
+  micBusy=startMic0();try{return await micBusy;}finally{micBusy=null;}
+}
+async function startMic0(){
+  /* already allowed this session: just unmute, so the phone never asks again */
+  if(micKeep&&micKeep.stream.getAudioTracks().some(t=>t.readyState==='live')){micKeep.stream.getAudioTracks().forEach(t=>t.enabled=true);mic=micKeep;mic.base=new Map();mic.recent=new Map();mic.hist=[];setSession('play-and-record');if(ac&&ac.state!=='running')try{await ac.resume();}catch(e){}SET.micMuted=false;SET.micWanted=true;saveSet();micUi();return true;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('This browser can’t use the microphone. On iPhone, open the app in Safari from its https:// web address.');toast('Microphone not available');return false;}
   try{
     setSession('play-and-record');
@@ -2020,7 +2080,7 @@ async function startMic(){
     const mute=a.createGain();mute.gain.value=0;src.connect(an);an.connect(mute);mute.connect(a.destination);
     mic={stream,src,an,mute,wave:new Float32Array(an.fftSize),db:new Float32Array(an.frequencyBinCount),last:0,cand:0,count:0,cur:0,onset:false,hist:[],rms:0,liveAt:0,floor:0.002,onsetAt:0,gotThisOnset:false,base:new Map(),recent:new Map(),wrongAt:0,hz:0,frames:0,silentFrames:0};
     stream.getAudioTracks().forEach(t=>t.onended=()=>{if(mic&&mic.stream===stream){stopMic();toast('The microphone was turned off by the phone. Tap the mic button to turn it back on.');}});
-    SET.micWanted=true;saveSet();
+    SET.micWanted=true;SET.micMuted=false;saveSet();micKeep=mic;
     micUi();return true;
   }catch(e){
     setSession('playback');
@@ -2029,10 +2089,15 @@ async function startMic(){
     toast('Microphone not available');return false;
   }
 }
-function stopMic(user){if(!mic)return;mic.stream.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect();}catch(e){}mic=null;setSession('playback');if(user){SET.micWanted=false;saveSet();}micUi();micLive(null);}
-function micUi(){const b=$('micBtn');b.className=mic?'on':'';b.innerHTML=ICON(mic?'mic':'micoff')+'<span>'+(mic?'Mic on':'Mic off')+'</span>';const c=$('micBtn2');if(c){c.className='icon ghost'+(mic?' on':'');c.innerHTML=ICON(mic?'mic':'micoff');}
+/* mute: keep the microphone permission and stream, just stop listening */
+function muteMic(){if(!mic)return;mic.stream.getAudioTracks().forEach(t=>t.enabled=false);micKeep=mic;mic=null;SET.micMuted=true;SET.micWanted=false;saveSet();micUi();micLive(null);showHeard(null);}
+function stopMic(user){if(!mic)return;if(user){muteMic();return;}micKeep=null;mic.stream.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect();}catch(e){}mic=null;setSession('playback');if(user){SET.micWanted=false;saveSet();}micUi();micLive(null);}
+function micUi(){const b=$('micBtn');b.className=mic?'on':'';b.innerHTML=ICON(mic?'mic':'micoff')+'<span>'+(mic?'Mic on':'Muted')+'</span>';b.title=mic?'Tap to mute the microphone':'Tap to unmute the microphone';const c=$('micBtn2');if(c){c.className='icon ghost'+(mic?' on':'');c.innerHTML=ICON(mic?'mic':'micoff');}
   const lv=$('micLive');if(lv)lv.style.display=mic?'':'none';document.querySelectorAll('[data-mic]').forEach(x=>x.style.display=mic?'none':'');}
 async function toggleMic(){audio();if(mic)stopMic(true);else{const ok=await startMic();if(ok&&currentView==='player'&&S.song)restart();}}
+/* the mic is on by default: it starts at your first tap in the app (phones need a tap before sound can start) */
+function micAuto(){if(mic||SET.micMuted===true)return;startMic().then(ok=>{if(ok&&currentView==='player'&&S.song&&S.mode!=='listen')restart();});}
+document.addEventListener('pointerdown',function first(e){document.removeEventListener('pointerdown',first,true);if(e.target.closest('#micBtn,#micBtn2,[data-mic]'))return;setTimeout(micAuto,50);},true);
 /* the phone wakes the sound system back up after calls, Siri or switching apps */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{});});
 /* is this pitch just the app's own sound? */
@@ -2970,7 +3035,7 @@ function nextLessonAfter(l){const all=allLessons(S.inst),done=store.get('done',{
 function renderCourses(){
   const done=store.get('done',{}),units=COURSES[S.inst],all=allLessons(S.inst);
   const nDone=all.filter(l=>lessonDone(S.inst,l,done)).length;
-  $('courseCount').textContent='('+nDone+' of '+all.length+' done)';
+  $('courseCount').textContent=nDone+'/'+all.length;
   const next=all.find(l=>!lessonDone(S.inst,l,done));
   let lv=store.get('courseLv_'+S.inst,null);if(!LEVELS.includes(lv))lv=next?next.lv:'Beginner';
   const box=$('courses');box.textContent='';
@@ -3031,12 +3096,12 @@ function songList(){
     more.onclick=page;box.append(more);page();
   };
   if(q){const list=searchSongs(all,q);flat(list,list.length?list.length+' song'+(list.length===1?'':'s')+' found, best matches first':'No songs found. Try fewer or different words.');return;}
-  if(!q&&shelf==='xmas'){const list=all.filter(s=>s.genre==='Christmas').sort((a,b)=>(!!b.builtIn-!!a.builtIn)||(RANK[a.level]??4)-(RANK[b.level]??4)||a.title.localeCompare(b.title));flat(list,list.length+' Christmas carols and songs, all public domain or openly licensed');return;}
+  if(!q&&shelf==='xmas'){const list=all.filter(s=>s.genre==='Christmas').sort((a,b)=>(!!b.builtIn-!!a.builtIn)||(RANK[a.level]??4)-(RANK[b.level]??4)||a.title.localeCompare(b.title));flat(list,list.length+' carols and Christmas songs');return;}
   if(!q&&shelf==='mine'){const ub=document.createElement('button');ub.innerHTML=ICON('upload')+'Upload MIDI files or .zip';ub.style.marginTop='4px';ub.onclick=()=>$('file').click();box.append(ub);const list=MINE.slice().sort((a,b)=>a.title.localeCompare(b.title)).filter(s=>levelFilter==='All'||s.level===levelFilter);flat(list,list.length?list.length+' songs you uploaded':'No uploads yet. Use “Upload MIDI files or .zip” further down this page.');return;}
   if(!q&&shelf==='lists'){playlistShelf(box,all);return;}
   if(!q&&shelf==='fav'){const f=store.get('favs',[]);const list=all.filter(s=>f.includes(s.key));flat(list,list.length?list.length+' favorites':'No favorites yet. Tap the heart on any song.');return;}
   if(!q&&shelf==='recent'){const r=store.get('recent',[]);const list=r.map(k=>all.find(s=>s.key===k)).filter(Boolean);flat(list,list.length?'Most recent first':'Nothing played yet.');return;}
-  if(!q&&shelf==='pop'){const list=all.filter(s=>s.pop).sort((a,b)=>(b.pop>2)-(a.pop>2)||(b.pop>2&&a.pop>2?b.pop-a.pop:0)||(RANK[a.level]??4)-(RANK[b.level]??4)||a.title.localeCompare(b.title));flat(list,list.length+' catchy, well-known pieces: ragtime, waltzes, marches, folk songs, ballads and classics everyone knows. All public domain or openly licensed.');return;}
+  if(!q&&shelf==='pop'){const list=all.filter(s=>s.pop).sort((a,b)=>(b.pop>2)-(a.pop>2)||(b.pop>2&&a.pop>2?b.pop-a.pop:0)||(RANK[a.level]??4)-(RANK[b.level]??4)||a.title.localeCompare(b.title));flat(list,list.length+' well-known pieces');return;}
   if(!q&&shelf==='gtr'){const list=all.filter(s=>s.inst==='guitar').sort((a,b)=>(RANK[a.level]??4)-(RANK[b.level]??4)||a.title.localeCompare(b.title));flat(list,list.length+' pieces written for guitar');return;}
   $('songCount').textContent=all.length+' songs'+(q?' found':'');
   if(S.inst==='guitar') all.sort((a,b)=>(b.inst==='guitar')-(a.inst==='guitar'));
@@ -3772,6 +3837,19 @@ const _say0=say;say=function(h){_say0(String(h).replace('Play the lit note. The 
 
 BACKUP_KEYS.push('hist','srStats','srCount','homeTab');
 $('back').onclick=()=>home();
+/* ---------- Play / Pause / Stop, always on screen ---------- */
+function tpUi(){const b=$('ppBtn');if(!b)return;const run=S.playing&&!S.done&&S.mode!=='practice';
+  b.classList.toggle('on',run);b.innerHTML=ICON(run?'pause':'play');b.setAttribute('aria-label',run?'Pause':'Play');b.title=run?'Pause (space bar)':'Play (space bar)';}
+function tpPlay(){audio();
+  if(S.mode==='practice'){setMode('listen');tpUi();return;}  /* in Wait mode, Play plays the song for you to hear */
+  if(S.done){restart();tpUi();return;}
+  S.playing=true;S.paused=false;tpUi();}
+function tpPause(){S.playing=false;S.paused=true;hush();tpUi();}
+function tpStop(){hush();restart();if(S.mode!=='practice'){S.playing=false;S.paused=true;}tpUi();say(S.mode==='practice'?'Back to the start.':'Stopped. Tap '+ICON('play')+' to play from the start.');}
+$('ppBtn').onclick=()=>{if(S.playing&&!S.done&&S.mode!=='practice')tpPause();else tpPlay();};
+$('stopBtn').onclick=tpStop;
+document.addEventListener('keydown',e=>{if(currentView!=='player'||e.target.closest('input,select,textarea'))return;if(e.code==='Space'){e.preventDefault();$('ppBtn').click();}});
+setInterval(tpUi,300);
 /* guitar: Strum / Pluck / Melody for every song */
 function gtrSegUi(){const seg=$('gtrSeg');const ok=S.song&&S.inst==='guitar'&&!S.lesson;seg.style.display=ok?'':'none';if(S.inst==='guitar'){$('handSeg').style.display='none';}if(!ok)return;
   let base=S.song;if(base.chordSrc)base=base.chordSrc;if(base.orig)base=base.orig;
@@ -3783,6 +3861,72 @@ document.querySelectorAll('#gtrSeg [data-gs]').forEach(x=>x.onclick=()=>{if(!S.s
   const k=base.key||base.title,p=store.get('songPrefs',{});p[k]=Object.assign(p[k]||{},{gs:x.dataset.gs});store.set('songPrefs',p);
   toast({pick:'Pluck: thumb on the bass, fingers pick the high strings',chords:'Strum the chords',notes:'Melody: pick out the tune note by note'}[x.dataset.gs]);hush();load(base);});
 const _load13=load;load=function(a,b){_load13(a,b);gtrSegUi();};
+
+/* ================= music.16 ================= */
+/* ---------- Speed: every song starts at your default (100% unless you change it) ---------- */
+if(SET.defSpeed==null)SET.defSpeed=100;
+SET.speed=SET.defSpeed;saveSet();
+const _load15=load;load=function(a,b){SET.speed=+SET.defSpeed||100;speedUi();_load15(a,b);};
+$('setDefSpeed').value=String(SET.defSpeed);
+$('setDefSpeed').onchange=()=>{SET.defSpeed=+$('setDefSpeed').value;SET.speed=SET.defSpeed;saveSet();speedUi();toast('Songs now start at '+SET.defSpeed+'%');};
+$('sp100').onclick=()=>{SET.speed=100;speedUi();saveSet();};
+/* tap the tempo: tap along with the beat you want, the song's speed follows */
+const TAP=[];
+$('tapBtn').onclick=()=>{const now=performance.now();if(TAP.length&&now-TAP[TAP.length-1]>2000)TAP.length=0;TAP.push(now);if(TAP.length>8)TAP.shift();
+  if(TAP.length<3){$('tapInfo').textContent='Keep tapping… ('+TAP.length+')';click(TAP.length===1);return;}
+  const gaps=[];for(let i=1;i<TAP.length;i++)gaps.push(TAP[i]-TAP[i-1]);gaps.sort((a,b)=>a-b);const g=gaps[Math.floor(gaps.length/2)]/1000;
+  const bpm=Math.round(60/g),sp=Math.max(10,Math.min(150,Math.round(100*(S.beat||.5)/g/5)*5));
+  SET.speed=sp;speedUi();saveSet();click(false);$('tapInfo').textContent=bpm+' beats a minute → '+sp+'%';};
+
+/* ---------- Continue where you stopped ---------- */
+function savePos(){
+  if(currentView!=='player'||!S.song||S.song.sight||S.done)return;
+  const t=S.mode==='practice'&&S.waiting?S.waiting[0].t:Math.max(0,S.time);
+  const base=S.song.chordSrc||S.song;const orig=base.orig||base;
+  store.set('lastPos',{key:orig.key||null,lesson:S.lesson||null,title:orig.title,inst:S.inst,t,end:S.end,mode:S.mode,at:Date.now()});
+}
+setInterval(savePos,2000);
+const _home15=home;home=function(){savePos();_home15();contUi();};
+function fmtT(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function contUi(){
+  const c=$('contCard'),p=store.get('lastPos',null);
+  if(!p||p.inst!==S.inst||(!p.key&&!p.lesson)){c.style.display='none';return;}
+  const pct=p.end?Math.min(100,Math.round(100*p.t/p.end)):0;
+  c.innerHTML='<span class="cplay">'+ICON('play')+'</span><span class="ctx"><small>Continue where you stopped</small><b></b><i class="cbar"><i style="width:'+pct+'%"></i></i></span><span class="ctime">'+fmtT(p.t)+'</span>';
+  c.querySelector('b').textContent=p.title;c.style.display='';
+  c.onclick=async()=>{audio();
+    if(p.lesson){const l=allLessons(S.inst).find(x=>x.id===p.lesson);if(!l){toast('That lesson is no longer here.');return;}openLesson(l);}
+    else{const s=findSong(p.key);if(!s){toast('That song is no longer here.');return;}S.mode=p.mode==='listen'?'practice':p.mode||'practice';await openSong(s);}
+    setTimeout(()=>{if(S.end&&p.t>1)seekTo(p.t/S.end);},120);};
+  c.onkeydown=e=>{if(e.key==='Enter')c.onclick();};
+}
+
+/* ---------- Chord-change trainer (guitar) ---------- */
+const CC={on:false,count:0,want:null,end:0,timer:0,lastAt:0};
+const CC_LIST=['C','G','D','A','E','Am','Em','Dm','F','G7','D7','E7','A7','C7','B7','Bm'];
+function ccInit(){
+  const a=$('ccA'),b=$('ccB');if(!a.options.length){const o=CC_LIST.map(c=>'<option>'+c+'</option>').join('');a.innerHTML=o;b.innerHTML=o;a.value=SET.ccA||'G';b.value=SET.ccB||'C';}
+  ccPair();ccBest();
+}
+function ccKey(){return $('ccA').value+'>'+$('ccB').value+'|'+$('ccTime').value;}
+function ccBest(){const b=store.get('ccBest',{})[ccKey()];$('ccBest').textContent=b?'Your best for '+$('ccA').value+' ↔ '+$('ccB').value+': '+b+' changes':'';}
+function ccPair(){const p=$('ccPair');p.innerHTML='';for(const c of [$('ccA').value,$('ccB').value]){const d=document.createElement('button');d.className='cc';d.dataset.c=c;d.innerHTML=chordSvg(c,true);d.onclick=()=>{audio();ensureSound('guitar');try{strum(c);}catch(e){}};p.append(d);}ccMark();}
+function ccMark(){document.querySelectorAll('#ccPair .cc').forEach(d=>d.classList.toggle('on',CC.on&&d.dataset.c===CC.want));}
+['ccA','ccB','ccTime'].forEach(id=>$(id).onchange=()=>{SET.ccA=$('ccA').value;SET.ccB=$('ccB').value;saveSet();ccPair();ccBest();});
+function ccHit(){if(!CC.on)return;const now=performance.now();if(now-CC.lastAt<250)return;CC.lastAt=now;CC.count++;$('ccCount').textContent=CC.count;CC.want=CC.want===$('ccA').value?$('ccB').value:$('ccA').value;ccMark();}
+function ccStop(done){if(!CC.on)return;CC.on=false;clearInterval(CC.timer);$('ccGo').innerHTML=ICON('play')+'Start';ccMark();
+  if(done){$('ccClock').textContent='changes in '+$('ccTime').value+' seconds';const all=store.get('ccBest',{}),k=ccKey();if(!all[k]||CC.count>all[k]){if(all[k])toast('New best: '+CC.count+' changes!');all[k]=CC.count;store.set('ccBest',all);}ccBest();click(true);}}
+$('ccGo').onclick=async()=>{audio();if(CC.on){ccStop(false);return;}
+  if(!mic&&SET.micWanted!==false)await startMic();
+  CC.on=true;CC.count=0;CC.want=$('ccB').value;CC.end=performance.now()+(+$('ccTime').value)*1000;$('ccCount').textContent='0';$('ccGo').innerHTML=ICON('stop')+'Stop';ccMark();
+  /* start on the first chord, then change to the second */
+  toast('Hold '+$('ccA').value+', then change to '+$('ccB').value+' and strum');
+  CC.timer=setInterval(()=>{const left=Math.max(0,CC.end-performance.now());$('ccClock').textContent=Math.ceil(left/1000)+' s left';if(!left)ccStop(true);
+    if(mic&&currentView==='train'&&mic.rms>mic.thr*.8){mic.an.getFloatFrequencyData(mic.db);const ch=chromaOf(mic.db,ac.sampleRate,mic.an.fftSize);if(hearsChord(ch,CC.want))ccHit();}},60);};
+$('ccTap').onclick=ccHit;
+document.querySelectorAll('#trainTabs [data-tt]').forEach(b=>{const f=b.onclick;b.onclick=()=>{f();if(b.dataset.tt==='cc'){ccInit();ensureSound('guitar');}else ccStop(false);};});
+const _showView15=showView;showView=function(v){_showView15(v);if(v!=='train')ccStop(false);if(v==='home')contUi();};
+contUi();
 
 window.__app={get mic(){return mic},showResult,sightGo,etNew,ET,guessGenre,homeTabs,startMic,noteCheck,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;

@@ -51,11 +51,14 @@ main{max-width:1100px;margin:auto}
 .card .fav{position:absolute;top:6px;right:6px;border:0;background:transparent;color:var(--dim);min-width:44px}
 .card .fav.yes{color:var(--bad)}
 .badge{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:20px;margin-right:4px;background:var(--card2);color:var(--dim)}
-.badge.Easy,.badge.Beginner{color:#08211d;background:var(--ok)}.badge.Medium{color:#2a1a05;background:var(--gold)}.badge.Hard{color:#fff;background:#c2410c}
+.badge.Beginner{color:#071a33;background:#7cc4ff}.badge.Easy{color:#08211d;background:var(--ok)}.badge.Medium{color:#2a1a05;background:var(--gold)}.badge.Hard{color:#fff;background:#c2410c}
 .stars{color:var(--gold);display:inline-flex;vertical-align:middle}
 .stars svg{width:14px;height:14px}
 h2{margin-top:14px;font-size:1.15rem}
 h3{margin-top:12px;font-size:1rem}
+h3.unit small{color:var(--dim);font-weight:400;font-size:.8rem;margin-left:4px}
+button.primary{background:var(--r);color:#06120f;font-weight:700;border-color:transparent}
+#courses .chips{margin-bottom:4px;flex-wrap:wrap;overflow:visible}
 p.hint{color:var(--dim);margin:8px 0;line-height:1.5}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -194,8 +197,8 @@ canvas{display:block;width:100%;background:#0b0c13}
   <section id="home" class="view show">
     <details id="courseBox">
       <summary><svg class="i"><use href="#i-book" xlink:href="#i-book"/></svg>Courses <small id="courseCount" style="color:var(--dim);font-weight:400"></small></summary>
-      <p class="hint">Do them in order. A tick appears when you finish one.</p>
-      <div id="courses" class="grid"></div>
+      <p class="hint">Pick a difficulty, then work through the lessons in order. A tick appears when you finish one.</p>
+      <div id="courses"></div>
     </details>
     <h2>Songs</h2>
     <div style="position:relative;margin-top:8px"><input id="search" type="search" placeholder="Search songs or composers" autocomplete="off" enterkeyhint="search"></div>
@@ -321,12 +324,13 @@ canvas{display:block;width:100%;background:#0b0c13}
   <section id="me" class="view">
     <div class="panel"><b>Progress</b><div id="stats" style="margin-top:8px"></div></div>
     <div class="panel">
-      <b>Listening settings</b>
+      <b>Sound and listening settings</b>
       <p class="hint"><label><input type="checkbox" id="setOctave"> Forgiving octave: also accept the same note one octave up or down (off is stricter and more accurate)</label></p>
       <p class="hint"><label><input type="checkbox" id="setAny"> Chords: any one correct note counts (off: all notes of a chord or two-hand group are needed)</label></p>
       <p class="hint">How chords are heard: the mic checks that every note name of the chord is sounding. Telling octaves apart inside a chord isn't reliable with a phone mic, so chords are checked by note name. Single notes are checked by exact pitch and octave, within half a semitone (50 cents).</p>
       <p class="hint"><label><input type="checkbox" id="setNames" checked> Show note names on keys</label></p>
       <p class="hint"><label><input type="checkbox" id="setGrand" checked> Grand piano sound (real recordings of a concert grand). Turn off for the simple built-in tone.</label></p>
+      <p class="hint"><label><input type="checkbox" id="setRealGuitar" checked> Real acoustic guitar sound (recorded guitar, also used by the tuner). Turn off for the simple built-in pluck.</label></p>
     </div>
     <div class="panel">
       <b>Backup</b>
@@ -342,6 +346,7 @@ canvas{display:block;width:100%;background:#0b0c13}
       <b>Credits and licences</b>
       <p class="hint">Every library song comes from the Mutopia Project (mutopiaproject.org), whose note files are public domain or under Creative Commons licences that allow free use. Each song below shows its licence and the person who typeset it. Some songs are from OpenScore Lieder (CC0, public domain).</p>
       <p class="hint">Grand piano sound: Salamander Grand Piano V3 by Alexander Holm, a recorded Yamaha C5 grand, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0). The recordings were shortened and made mono to keep the app small.</p>
+      <p class="hint">Acoustic guitar sound (songs and tuner): recordings from the University of Iowa Electronic Music Studios (theremin.music.uiowa.edu, free to use without restriction), as packaged in tonejs-instruments by Nicholaus Brosowsky (samples CC BY 3.0, creativecommons.org/licenses/by/3.0). Shortened and made mono.</p>
       <button id="showCredits"><svg class="i"><use href="#i-info" xlink:href="#i-info"/></svg>Show all credits</button>
       <div class="credits" id="credits"></div>
     </div>
@@ -445,7 +450,10 @@ const RANK={Beginner:0,Easy:1,Medium:2,Hard:3};
 const CHORDS={
  Em:[0,2,2,0,0,0],Am:[-1,0,2,2,1,0],E:[0,2,2,1,0,0],A:[-1,0,2,2,2,0],D:[-1,-1,0,2,3,2],
  Dm:[-1,-1,0,2,3,1],C:[-1,3,2,0,1,0],G:[3,2,0,0,0,3],F:[1,3,3,2,1,1],Bm:[-1,2,4,4,3,2],'F#m':[2,4,4,2,2,2],
- G7:[3,2,0,0,0,1],D7:[-1,-1,0,2,1,2],E7:[0,2,0,1,0,0],B7:[-1,2,1,2,0,2],A7:[-1,0,2,0,2,0]
+ G7:[3,2,0,0,0,1],D7:[-1,-1,0,2,1,2],E7:[0,2,0,1,0,0],B7:[-1,2,1,2,0,2],A7:[-1,0,2,0,2,0],
+ C7:[-1,3,2,3,1,0],Dsus4:[-1,-1,0,2,3,3],Dsus2:[-1,-1,0,2,3,0],Asus4:[-1,0,2,2,3,0],Asus2:[-1,0,2,2,0,0],Cadd9:[-1,3,2,0,3,3],
+ Em7:[0,2,0,0,0,0],Am7:[-1,0,2,0,1,0],Dm7:[-1,-1,0,2,1,1],Cmaj7:[-1,3,2,0,0,0],Fmaj7:[-1,-1,3,2,1,0],
+ B:[-1,2,4,4,4,2],Bb:[-1,1,3,3,3,1],Gm:[3,5,5,3,3,3],Cm:[-1,3,5,5,4,3],Fm:[1,3,3,1,1,1],'C#m':[-1,4,6,6,5,4],'G#m':[4,6,6,4,4,4]
 };
 const chordSong=(title,level,list)=>({title,level,beat:0.6,chords:list.split(' '),notes:list.split(' ').map((c,i)=>({c,t:i*2.4,d:2.4}))});
 const CHORD_SONGS=[
@@ -454,28 +462,323 @@ const CHORD_SONGS=[
  chordSong('Chords: Campfire loop (G D Em C)','Easy','G D Em C G D Em C')
 ];
 
-/* ---------- Courses ---------- */
+/* ---------- Courses: units sorted by difficulty (Beginner → Easy → Medium → Hard) ----------
+   Lessons are built from note numbers (60 = middle C). Each lesson: right hand (r) and left hand (l) lists of
+   [note or [chord notes] or null for a rest, length in beats]. */
+const COURSES=(()=>{
 const ex=(title,tip,str)=>({...song(title,'Lesson',0.7,str),tip});
-const chx=(title,tip,list)=>({...chordSong(title,'Lesson',list),tip});
-const COURSES={
- piano:[
-  ex('1. Find middle C','Middle C is just left of the group of two black keys, near the middle. Use your right thumb.','C4 C4 C4 C4'),
-  ex('2. C, D, E','Right hand: thumb on C, index on D, middle finger on E. Keep fingers curved.','C4 D4 E4 D4 C4 D4 E4 D4 C4'),
-  ex('3. Five fingers','One finger per key from C to G. Thumb is 1, pinky is 5.','C4 D4 E4 F4 G4 F4 E4 D4 C4'),
-  ex('4. Skipping keys','Play every other finger: 1, 3, 5.','C4 E4 G4 E4 C4 E4 G4 E4 C4'),
-  ex('5. The full C scale','After E, tuck your thumb under to play F.','C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4'),
-  ex('6. Black keys: the Für Elise wiggle','Alternate E and D# smoothly. Stay relaxed.','E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2'),
-  ex('7. Left hand','Put your left pinky on C3 and use one finger per key.','C3 D3 E3 F3 G3 F3 E3 D3 C3')
- ],
- guitar:[
-  ex('1. Open strings','Thinnest string first. Strings from thickest: E A D G B E.','E4 B3 G3 D3 A2 E2'),
-  ex('2. First frets','Press just behind the metal fret, using one finger per fret.','E4 F4 G4 F4 E4 B3 C4 D4 C4 B3'),
-  ex('3. A first melody','Ode to Joy on the two thinnest strings.','E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2'),
-  chx('4. Your first chords: Em and Am','Strum only the strings shown. Let them ring.','Em Em Am Am Em Am Em Am'),
-  chx('5. A, D and E','Change chords slowly. Accuracy first, speed later.','A D A E A D E A'),
-  chx('6. G and C','Curve your fingers so open strings can ring.','G C G D G C D G')
- ]
-};
+const chx=(title,tip,list,secs=2.4)=>{const c=list.split(' ');return {title,tip,level:'Lesson',beat:Math.min(.6,secs/4),chords:c,notes:c.map((x,i)=>({c:x,t:i*secs,d:secs}))};};
+/* n(m,beats) = one note; ch([...],beats) = chord; R(beats) = rest */
+const n=(m,d=1)=>({m,d}),R=d=>({m:null,d}),ch=(ms,d=1)=>({m:ms,d});
+function L(title,tip,unit,r,l){
+  const mk=(arr,h)=>{let t=0;const o=[];for(let x of arr||[]){if(typeof x==='number')x={m:x,d:1};
+    if(x.m!=null)(Array.isArray(x.m)?x.m:[x.m]).forEach(mm=>o.push({m:mm,t:t*unit,d:x.d*unit*.95,h}));t+=x.d;}return o;};
+  return {title,tip,level:'Lesson',beat:unit,notes:mk(r,'r').concat(mk(l,'l')).sort((a,b)=>a.t-b.t||a.m-b.m)};
+}
+const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const STEPS={major:[0,2,4,5,7,9,11],natural:[0,2,3,5,7,8,10],harmonic:[0,2,3,5,7,8,11],melodic:[0,2,3,5,7,9,11],
+  minpent:[0,3,5,7,10],majpent:[0,2,4,7,9],blues:[0,3,5,6,7,10],chromatic:[0,1,2,3,4,5,6,7,8,9,10,11]};
+/* notes of a scale from a start note, going up a number of octaves (ends on the top note) */
+function scaleUp(start,kind,oct=1){const st=STEPS[kind],o=[];for(let k=0;k<oct;k++)st.forEach(s=>o.push(start+12*k+s));o.push(start+12*oct);return o;}
+const upDown=a=>a.concat(a.slice(0,-1).reverse());
+const N=(ms,d=1)=>ms.map(m=>({m,d}));
+const nn=s=>{const x=s.match(/^([A-G][#b]?)(-?\d)$/);return (+x[2]+1)*12+PC[x[1]];};
+const T=(str,d=1)=>str.split(' ').map(tok=>{const [a,b]=tok.split(':');const dd=b?+b:d;if(a==='.')return R(dd);if(a.includes('+'))return ch(a.split('+').map(nn),dd);return n(nn(a),dd);});
+const pianoScaleTip={C:'Right hand fingers 1 2 3, thumb under, 1 2 3 4 5. Left hand 5 4 3 2 1, finger 3 crosses over, 3 2 1.',
+  G:'Same fingering as C: right hand 1 2 3 1 2 3 4 5, left hand 5 4 3 2 1 3 2 1. F# is the only black key.',
+  D:'Same fingering as C. F# and C# are black keys.',A:'Same fingering as C. F#, C# and G# are black keys.',
+  E:'Same fingering as C. F#, G#, C# and D# are black keys.',B:'Right hand 1 2 3 1 2 3 4 5. Left hand starts on finger 4: 4 3 2 1 4 3 2 1.',
+  F:'Right hand 1 2 3 4, thumb under onto C, 1 2 3 4 (the 4th finger plays Bb). Left hand 5 4 3 2 1 3 2 1.',
+  Bb:'Right hand starts on finger 4: 4 1 2 3 1 2 3 4. Thumbs never play black keys.',Eb:'Right hand 3 1 2 3 4 1 2 3. Thumbs play only the white keys.',
+  Ab:'Right hand 3 4 1 2 3 1 2 3. Thumbs play C and F.',Db:'Right hand 2 3 1 2 3 4 1 2. Thumbs play C and F.',
+  'F#':'Right hand 2 3 4 1 2 3 1 2. Thumbs play E# (= F) and B.'};
+const NM=k=>k.replace('b','♭');
+
+function pianoCourses(){
+  const U=[];const unit=(level,name,lessons)=>U.push({level,name,lessons});
+  const old=(o,l)=>(l.old=o,l);
+  /* ===== BEGINNER ===== */
+  unit('Beginner','First steps',[
+    old('1. Find middle C',ex('Find middle C','Middle C is just left of the group of two black keys, near the middle. Use your right thumb.','C4 C4 C4 C4')),
+    old('2. C, D, E',ex('C, D, E','Right hand: thumb on C, index on D, middle finger on E. Keep fingers curved.','C4 D4 E4 D4 C4 D4 E4 D4 C4')),
+    old('3. Five fingers',ex('Five fingers','One finger per key from C to G. Thumb is 1, pinky is 5.','C4 D4 E4 F4 G4 F4 E4 D4 C4')),
+    old('4. Skipping keys',ex('Skipping keys','Play every other finger: 1, 3, 5.','C4 E4 G4 E4 C4 E4 G4 E4 C4')),
+    old('5. The full C scale',ex('The full C scale','After E, tuck your thumb under to play F.','C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4')),
+    old('6. Black keys: the Für Elise wiggle',ex('Black keys: the Für Elise wiggle','Alternate E and D# smoothly. Stay relaxed.','E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2')),
+    old('7. Left hand',ex('Left hand','Put your left pinky on C3 and use one finger per key.','C3 D3 E3 F3 G3 F3 E3 D3 C3'))
+  ]);
+  unit('Beginner','Five-finger positions',
+    ['C','G','F','D','A','E'].map(k=>{const r=nn(k+'4')>nn('G4')?nn(k+'3'):nn(k+'4');const five=scaleUp(r,'major').slice(0,5);
+      return L(NM(k)+' position, right hand','Thumb on '+NM(k)+', one finger per key up to '+nameOf(five[4]).replace(/\d/,'')+'.'+(k==='C'?'':' Watch for the black keys.'),.7,N(upDown(five)).concat([n(r,2)]));})
+    .concat(['C','G','F'].map(k=>{const r=nn(k+(k==='C'?'3':'2'));const five=scaleUp(r,'major').slice(0,5);
+      return L(NM(k)+' position, left hand','Left pinky (5) on '+NM(k)+', thumb (1) on '+nameOf(five[4]).replace(/\d/,'')+'.',.7,[],N(upDown(five)).concat([n(r,2)]));})));
+  unit('Beginner','Rhythm basics',[
+    L('Quarter and half notes','Count out loud: 1 2 3 4. Half notes last for 2 counts.',.6,T('C4 C4 D4:2 E4 E4 D4:2 C4 D4 E4 F4 G4:4')),
+    L('Whole notes and rests','A whole note lasts 4 counts. Keep counting through the rests (the gaps).',.6,T('C4:4 . E4 . G4:2 . G4 . E4 C4:4')),
+    L('Counting to 3 (waltz time)','Count 1 2 3, 1 2 3. Lean on the first count of each group.',.55,T('C4:2 E4 G4:2 E4 F4:2 D4 C4:3 E4:2 G4 C5:2 G4 E4:2 D4 C4:3')),
+    L('Dotted notes and eighth notes','A dotted half lasts 3 counts. Two eighth notes fit in one count: say "1 and".',.6,T('C4:3 D4 E4:0.5 F4:0.5 G4:0.5 F4:0.5 E4:2 D4:3 E4 C4:4')),
+    L('Repeated notes','Lift each finger a little between repeats so every note sounds.',.5,T('G4 G4 G4 G4 E4 E4 E4 E4 D4 D4 E4 E4 C4:4'))
+  ]);
+  unit('Beginner','First tunes (right hand)',[
+    L('Hot Cross Buns','Fingers 3 2 1 (E D C) in C position.',.55,T('E4 D4 C4:2 E4 D4 C4:2 C4:0.5 C4:0.5 C4:0.5 C4:0.5 D4:0.5 D4:0.5 D4:0.5 D4:0.5 E4 D4 C4:2')),
+    L('Mary Had a Little Lamb','C position. Start with finger 3 on E.',.5,T('E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4')),
+    L('Lightly Row','Starts on G with finger 5. Count 4 beats in each bar.',.5,T('G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4')),
+    L('Au Clair de la Lune','Gentle and even. C position.',.55,T('C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4')),
+    L('Twinkle Twinkle Little Star','Move your hand up for A: finger 5 stretches, or shift up one key.',.5,T('C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2')),
+    L('Ode to Joy','Beethoven. C position, starting with finger 3 on E.',.5,T('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2')),
+    L('Frère Jacques','Each line is played twice.',.45,T('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2'))
+  ]);
+  /* ===== EASY ===== */
+  unit('Easy','Hands take turns',[
+    L('Right, then left','Right hand plays, then the left hand answers an octave lower.',.6,T('C4 D4 E4 F4 G4:4 . . . . . . . . .:2'),T('. . . . .:4 C3 D3 E3 F3 G3:4')),
+    L('Question and answer','The right hand asks, the left hand answers.',.55,T('E4 D4 C4:2 . . .:2 G4 F4 E4:2 . . .:2'),T('. . .:2 E3 D3 C3:2 . . .:2 G3 F3 E3:2')),
+    L('Passing the melody','Keep it smooth: no gap when the melody moves to the other hand.',.55,T('C4 D4 E4 F4 . . . . G4 F4 E4 D4 . . . .'),T('. . . . G3 F3 E3 D3 . . . . C3 D3 E3 C3'))
+  ]);
+  unit('Easy','Hands together',[
+    L('Both hands, same notes','Right thumb on middle C, left pinky on the C below. Play the same note names together.',.7,N(upDown(scaleUp(60,'major').slice(0,5))),N(upDown(scaleUp(48,'major').slice(0,5)))),
+    L('Mirror moves (contrary motion)','Both thumbs start on C. The hands move away from each other and back.',.7,N(upDown([60,62,64,65,67])),N(upDown([60,59,57,55,53]))),
+    L('Melody over a held bass note','Hold the left-hand C for 4 counts while the right hand plays.',.5,T('E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2'),T('C3:4 G2:4 C3:4 C3:4')),
+    L('Ode to Joy with bass','Left hand: C and G, one note per bar.',.5,T('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2'),T('C3:4 G2:4 C3:4 G2:4')),
+    L('Twinkle with bass','Left hand changes every 2 counts: C C F C, F C G C.',.5,T('C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'),T('C3:2 C3:2 F3:2 C3:2 F3:2 C3:2 G2:2 C3:2'))
+  ]);
+  const sc1=(k,hand)=>{const r=hand==='r'?(PC[k]<=PC.G?nn(k+'4'):nn(k+'3')):(PC[k]<=PC.E?nn(k+'3'):nn(k+'2'));
+    const notes=N(upDown(scaleUp(r,'major')));notes[notes.length-1]={m:r,d:2};
+    return L(NM(k)+' major scale, '+(hand==='r'?'right':'left')+' hand',pianoScaleTip[k],.55,hand==='r'?notes:[],hand==='l'?notes:[]);};
+  unit('Easy','Major scales, right hand',['C','G','D','A','E','F'].map(k=>sc1(k,'r')));
+  unit('Easy','Major scales, left hand',['C','G','D','A','E','F'].map(k=>sc1(k,'l')));
+  unit('Easy','Major chords',[
+    L('C, F and G chords','Play all three notes at once with fingers 1 3 5.',.8,T('C4+E4+G4:2 F4+A4+C5:2 G4+B4+D5:2 C4+E4+G4:2')),
+    L('Broken chords','Play the chord one note at a time, then all together.',.5,T('C4 E4 G4 C4+E4+G4 F4 A4 C5 F4+A4+C5 G4 B4 D5 G4+B4+D5 C4 E4 G4 C4+E4+G4')),
+    L('I – IV – V – I in C','Barely move your hand: C-E-G, C-F-A, B-D-G, C-E-G. Left hand plays the bass note.',.7,T('C4+E4+G4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:2'),T('C3:2 F2:2 G2:2 C3:2')),
+    L('I – IV – V – I in G','G-B-D, G-C-E, F#-A-D, G-B-D.',.7,T('G3+B3+D4:2 G3+C4+E4:2 F#3+A3+D4:2 G3+B3+D4:2'),T('G2:2 C3:2 D3:2 G2:2')),
+    L('I – IV – V – I in F','F-A-C, F-Bb-D, E-G-C, F-A-C.',.7,T('F3+A3+C4:2 F3+Bb3+D4:2 E3+G3+C4:2 F3+A3+C4:2'),T('F2:2 Bb2:2 C3:2 F2:2'))
+  ]);
+  unit('Easy','Minor chords',[
+    L('A minor, D minor, E minor','Minor chords sound sad. Fingers 1 3 5.',.8,T('A3+C4+E4:2 D4+F4+A4:2 E4+G4+B4:2 A3+C4+E4:2')),
+    L('Major vs minor','Hear the difference: only the middle note moves down one key.',.7,T('C4+E4+G4:2 C4+Eb4+G4:2 D4+F#4+A4:2 D4+F4+A4:2 A3+C#4+E4:2 A3+C4+E4:2')),
+    L('i – iv – V – i in A minor','A-C-E, A-D-F, G#-B-E, A-C-E.',.7,T('A3+C4+E4:2 A3+D4+F4:2 G#3+B3+E4:2 A3+C4+E4:2'),T('A2:2 D3:2 E2:2 A2:2'))
+  ]);
+  unit('Easy','Intervals',[
+    L('Seconds and thirds','Neighbours (seconds) then skips (thirds). Then play them together.',.6,T('C4 D4 C4+D4:2 C4 E4 C4+E4:2 D4 F4 D4+F4:2 E4 G4 E4+G4:2')),
+    L('Fourths and fifths','Fourth: thumb and finger 4. Fifth: thumb and pinky.',.6,T('C4 F4 C4+F4:2 C4 G4 C4+G4:2 D4 G4 D4+G4:2 D4 A4 D4+A4:2')),
+    L('Sixths and octaves','Stretch: an octave is 8 white keys from thumb to pinky.',.6,T('C4 A4 C4+A4:2 C4 C5 C4+C5:2 D4 B4 D4+B4:2 E4 E5 E4+E5:2')),
+    L('Octave jumps','Keep the hand shape and jump the whole hand.',.5,T('C4+C5 D4+D5 E4+E5 F4+F5 G4+G5:2 F4+F5 E4+E5 D4+D5 C4+C5:2'))
+  ]);
+  /* ===== MEDIUM ===== */
+  const sc2=(k,hand,kind='major',label)=>{const r=hand==='r'?(PC[k]<=PC.E?nn(k+'4'):nn(k+'3')):(PC[k]<=PC.E?nn(k+'2'):nn(k+'2'));
+    const ns=N(upDown(scaleUp(r,kind,2)),.5);ns[ns.length-1]={m:r,d:2};
+    return L((label||NM(k)+' major')+', 2 octaves, '+(hand==='r'?'right':'left')+' hand',(kind==='major'?pianoScaleTip[k]||'':'')+' Two octaves: the thumb plays the middle note, then repeat the fingering.',.5,hand==='r'?ns:[],hand==='l'?ns:[]);};
+  unit('Medium','Major scales, 2 octaves',['C','G','D','A','E','B','F','Bb','Eb','Ab'].map(k=>sc2(k,'r')).concat(['C','G','F'].map(k=>sc2(k,'l'))));
+  const tog=(k,kind,oct,label,tip,unitLen)=>{const r=nn(k+(PC[k]<=PC.E?'4':'3'));const up=scaleUp(r,kind,oct);
+    let rh=upDown(up),lh=rh.map(m=>m-12);if(kind==='melodic'){const down=scaleUp(r,'natural',oct).reverse().slice(1);rh=up.concat(down);lh=rh.map(m=>m-12);}
+    const a=N(rh,.5),b=N(lh,.5);a[a.length-1].d=b[b.length-1].d=2;return L(label,tip,unitLen,a,b);};
+  unit('Medium','Scales hands together',['C','G','D','F','A'].map(k=>tog(k,'major',1,NM(k)+' major, hands together','Hands one octave apart. '+(pianoScaleTip[k]||'')+' The thumbs cross at different times: go slowly.',.6)));
+  unit('Medium','Minor scales',[
+    tog('A','natural',1,'A natural minor','All white keys from A to A.',.6),
+    tog('A','harmonic',1,'A harmonic minor','Like natural minor but G is raised to G#.',.6),
+    tog('E','harmonic',1,'E harmonic minor','F# and D# are the black keys.',.6),
+    tog('D','harmonic',1,'D harmonic minor','Bb and C# are the black keys.',.6),
+    tog('A','melodic',1,'A melodic minor','Going up: F# and G#. Coming down: back to the white keys.',.6)
+  ]);
+  const arp=(name,root,third,oct,hand,tip)=>{const iv=third==='m'?[0,3,7]:third==='7'?[0,4,7,10]:[0,4,7];const up=[];for(let k=0;k<oct;k++)iv.forEach(x=>up.push(root+12*k+x));up.push(root+12*oct);
+    const ns=N(upDown(up),.5);ns[ns.length-1].d=2;return L(name+' arpeggio, '+(hand==='r'?'right':'left')+' hand',tip,.5,hand==='r'?ns:[],hand==='l'?ns:[]);};
+  unit('Medium','Arpeggios',[
+    arp('C major',60,'M',2,'r','Fingers 1 2 3, thumb under, 1 2 3 5. Keep the wrist level.'),
+    arp('G major',55,'M',2,'r','Fingers 1 2 3, thumb under, 1 2 3 5.'),
+    arp('F major',53,'M',2,'r','Fingers 1 2 3, thumb under, 1 2 3 5.'),
+    arp('A minor',57,'m',2,'r','Fingers 1 2 3, thumb under, 1 2 3 5.'),
+    arp('D minor',62,'m',2,'r','Fingers 1 2 3, thumb under, 1 2 3 5.'),
+    arp('E minor',52,'m',2,'r','Fingers 1 2 3, thumb under, 1 2 3 5.'),
+    arp('C major',36,'M',2,'l','Left hand fingers 5 4 2 1, then 3 crosses over: 4 2 1.'),
+    arp('G major',43,'M',2,'l','Left hand fingers 5 4 2 1, then 3 crosses over: 4 2 1.')
+  ]);
+  unit('Medium','Chord inversions',[
+    L('C chord inversions','Root position C-E-G, 1st inversion E-G-C, 2nd inversion G-C-E. Same chord, different order.',.7,T('C4+E4+G4:2 E4+G4+C5:2 G4+C5+E5:2 C5+E5+G5:2 G4+C5+E5:2 E4+G4+C5:2 C4+E4+G4:4')),
+    L('F chord inversions','F-A-C, A-C-F, C-F-A.',.7,T('F3+A3+C4:2 A3+C4+F4:2 C4+F4+A4:2 F4+A4+C5:2 C4+F4+A4:2 A3+C4+F4:2 F3+A3+C4:4')),
+    L('G chord inversions','G-B-D, B-D-G, D-G-B.',.7,T('G3+B3+D4:2 B3+D4+G4:2 D4+G4+B4:2 G4+B4+D5:2 D4+G4+B4:2 B3+D4+G4:2 G3+B3+D4:4')),
+    L('A minor inversions','A-C-E, C-E-A, E-A-C.',.7,T('A3+C4+E4:2 C4+E4+A4:2 E4+A4+C5:2 A4+C5+E5:2 E4+A4+C5:2 C4+E4+A4:2 A3+C4+E4:4')),
+    L('Smooth chords: C – F – G7 – C','Choose inversions so the hand barely moves. G7 here is B-F-G.',.7,T('C4+E4+G4:2 C4+F4+A4:2 B3+F4+G4:2 C4+E4+G4:2'),T('C3:2 F2:2 G2:2 C3:2')),
+    L('Smooth chords: C – Am – F – G','A pop progression with close chords.',.7,T('C4+E4+G4:2 C4+E4+A4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:4'),T('C3:2 A2:2 F2:2 G2:2 C3:4'))
+  ]);
+  const alb=(r3,a,b,c)=>[r3+a,r3+c,r3+b,r3+c];
+  unit('Medium','Left-hand patterns',[
+    L('Alberti bass in C','Low, high, middle, high: C G E G. Keep it light and even.',.3,[R(16)],N([].concat(alb(48,0,4,7),alb(48,0,4,7),alb(48,0,4,7),alb(48,0,4,7)))),
+    L('Alberti bass: C – F – G – C','C-G-E-G, C-A-F-A, B-G-D-G, C-G-E-G.',.3,[R(16)],N([].concat(alb(48,0,4,7),[48,57,53,57],[47,55,50,55],alb(48,0,4,7)))),
+    L('Waltz bass (oom-pah-pah) in C','Bass note, then the chord twice: 1 2 3.',.45,[R(12)],[n(48),ch([52,55]),ch([52,55]),n(41),ch([57,60]),ch([57,60]),n(43),ch([53,59]),ch([53,59]),n(48),ch([52,55]),ch([52,55])]),
+    L('Broken octaves','Thumb and pinky, rocking back and forth.',.35,[R(16)],N([36,48,36,48,41,53,41,53,43,55,43,55,36,48,36,48])),
+    L('Walking bass in C','One note per beat, walking up and down.',.45,[R(16)],N([48,52,55,57,53,57,60,57,55,59,62,59,48,52,55,48]))
+  ]);
+  unit('Medium','Melody with accompaniment',[
+    L('Twinkle with broken chords','Left hand: broken chords on each pair of counts.',.5,T('C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'),T('C3 G3 C3 G3 F3 A3 C3 G3 F3 A3 C3 G3 G2 F3 C3 G3')),
+    L('Ode to Joy with Alberti bass','Right hand plays the tune, left hand plays Alberti bass.',.5,T('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2'),N([].concat(alb(48,0,4,7),alb(48,0,4,7),[43,50,47,50,43,50,47,50],alb(48,0,4,7),alb(48,0,4,7),[43,50,47,50,43,50,47,50]),.5)),
+    L('Amazing Grace with waltz bass','3 counts per bar. Left hand: G chord, then C, then D.',.5,T('D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 B4:0.5 G4:0.5 B4:2 A4 D5:3'),
+      [R(1)].concat([43,43,48,43,43,43,50].flatMap(b=>[n(b),ch(b===48?[52,55]:b===50?[54,57]:[47,50]),ch(b===48?[52,55]:b===50?[54,57]:[47,50])]))),
+    L('Jingle Bells chorus with chords','Left hand: the root of each chord on beats 1 and 3.',.35,T('E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2'),
+      T('C3:2 G2:2 C3:2 G2:2 C3:2 G2:2 C3:2 G2:2 F2:2 C3:2 C3:2 G2:2 G2:2 D3:2 G2:2 G2:2'))
+  ]);
+  /* ===== HARD ===== */
+  unit('Hard','All major scales, hands together',['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'].map(k=>{const r=nn(k+(PC[k]<=PC.E?'4':'3'));const rh=upDown(scaleUp(r,'major',2));const a=N(rh,.5),b=N(rh.map(m=>m-12),.5);a[a.length-1].d=b[b.length-1].d=2;return L(NM(k)+' major, 2 octaves, hands together',(pianoScaleTip[k]||'')+' Two octaves: the thumb plays the middle note. Practise slowly until it is even, then speed up.',.4,a,b);}));
+  unit('Hard','Minor scales, 2 octaves',['A','E','D','B','G','C'].map(k=>{const r=nn(k+(PC[k]<=PC.E?'4':'3'));const rh=upDown(scaleUp(r,'harmonic',2));const a=N(rh,.5),b=N(rh.map(m=>m-12),.5);a[a.length-1].d=b[b.length-1].d=2;return L(NM(k)+' harmonic minor, 2 octaves, hands together','The 7th note is raised by one key, which gives the scale its eastern sound.',.4,a,b);}));
+  unit('Hard','Chromatic and contrary motion',[
+    L('Chromatic scale, right hand','Every key, white and black. Fingers: 3 on black keys, 1 on white keys, 2 on E-F and B-C pairs.',.35,(()=>{const a=N(upDown(scaleUp(60,'chromatic')),.5);a[a.length-1].d=2;return a;})()),
+    L('Chromatic scale, left hand','Left hand: 3 on black keys, 1 on white keys, 2 on F-E and C-B.',.35,[],(()=>{const a=N(upDown(scaleUp(48,'chromatic')),.5);a[a.length-1].d=2;return a;})()),
+    L('C major, contrary motion, 2 octaves','Both thumbs on middle C. Hands spread apart and come back.',.4,(()=>{const a=N(upDown(scaleUp(60,'major',2)),.5);a[a.length-1].d=2;return a;})(),(()=>{const mir=[60,59,57,55,53,52,50,48,47,45,43,41,40,38,36];const a=N(upDown(mir),.5);a[a.length-1].d=2;return a;})()),
+    L('Chromatic contrary motion','Both start on middle C. The right hand goes up, left hand goes down, one key at a time.',.35,(()=>{const a=N(upDown(scaleUp(60,'chromatic')),.5);a[a.length-1].d=2;return a;})(),(()=>{const a=N(upDown(scaleUp(60,'chromatic').map(m=>120-m)),.5);a[a.length-1].d=2;return a;})())
+  ]);
+  const arpT=(name,root,iv,tip)=>{const up=[];for(let k=0;k<2;k++)iv.forEach(x=>up.push(root+12*k+x));up.push(root+24);const a=N(upDown(up),.5),b=N(upDown(up).map(m=>m-12),.5);a[a.length-1].d=b[b.length-1].d=2;return L(name+' arpeggio, hands together',tip,.4,a,b);};
+  unit('Hard','Arpeggios hands together',[
+    arpT('C major',60,[0,4,7],'Right 1 2 3 1 2 3 5, left 5 4 2 1 4 2 1.'),arpT('G major',55,[0,4,7],'Same fingering as C.'),arpT('F major',53,[0,4,7],'Same fingering as C.'),
+    arpT('A minor',57,[0,3,7],'Same fingering as C.'),arpT('G7 (dominant seventh)',55,[0,4,7,10],'Four notes: G B D F. Fingers 1 2 3 4, thumb under.')
+  ]);
+  const hanon=[];for(let k=0;k<7;k++){const b=scaleUp(48,'major',2);hanon.push(b[k],b[k+2],b[k+3],b[k+4],b[k+5],b[k+4],b[k+3],b[k+2]);}hanon.push(60);
+  unit('Hard','Finger speed and strength',[
+    L('Finger exercise (Hanon No. 1 pattern)','From "The Virtuoso Pianist" by Hanon (public domain). Lift each finger high and play evenly.',.25,N(hanon.map(m=>m+12).slice(0,-1)).concat([n(72,4)]),N(hanon.slice(0,-1)).concat([n(60,4)])),
+    L('Trills','Alternate two neighbour keys quickly with fingers 2-3, then 3-4.',.2,N([60,62,60,62,60,62,60,62,62,64,62,64,62,64,62,64,64,65,64,65,64,65,64,65]).concat([n(64,4)])),
+    L('Five-finger runs','Fast and even, up and down. Keep the hand still and move only the fingers.',.2,N([60,62,64,65,67,65,64,62,62,64,65,67,69,67,65,64,64,65,67,69,71,69,67,65]).concat([n(60,4)])),
+    L('Repeated notes with finger changes','Play each repeated note with fingers 3 2 1.',.22,N([67,67,67,65,65,65,64,64,64,62,62,62,60,60,60]).concat([n(60,3)]))
+  ]);
+  const boog=r=>[r,r+4,r+7,r+9,r+10,r+9,r+7,r+4];
+  const blues=['C','C','C','C','F','F','C','C','G','F','C','G'];
+  unit('Hard','Blues and pop',[
+    L('12-bar blues in C (boogie bass)','Left hand boogie: root, 3rd, 5th, 6th, flat 7th and back. Right hand holds a 7th chord.',.28,
+      blues.map(c=>ch({C:[64,67,70],F:[63,65,69],G:[65,67,71]}[c],8)),blues.flatMap(c=>N(boog({C:36,F:41,G:43}[c])))),
+    L('Pop progression in C: C – G – Am – F','Right hand: close chords. Left hand: root notes.',.5,T('C4+E4+G4:4 B3+D4+G4:4 C4+E4+A4:4 C4+F4+A4:4 C4+E4+G4:4 B3+D4+G4:4 C4+E4+A4:4 C4+F4+A4:4'),T('C3:4 G2:4 A2:4 F2:4 C3:4 G2:4 A2:4 F2:4')),
+    L('Pop progression in G: G – D – Em – C','Same pattern, new key.',.5,T('G3+B3+D4:4 F#3+A3+D4:4 G3+B3+E4:4 G3+C4+E4:4 G3+B3+D4:4 F#3+A3+D4:4 G3+B3+E4:4 G3+C4+E4:4'),T('G2:4 D3:4 E3:4 C3:4 G2:4 D3:4 E3:4 C3:4')),
+    L('Canon progression in D','Pachelbel\'s chords: D A Bm F#m G D G A.',.45,T('D4+F#4+A4:4 C#4+E4+A4:4 D4+F#4+B4:4 C#4+F#4+A4:4 B3+D4+G4:4 A3+D4+F#4:4 B3+D4+G4:4 C#4+E4+A4:4 D4+F#4+A4:4'),T('D3:4 A2:4 B2:4 F#2:4 G2:4 D2:4 G2:4 A2:4 D3:4')),
+    L('50s progression with broken chords','C – Am – F – G, left hand broken chords in eighth notes.',.3,T('E4+G4+C5:8 E4+A4+C5:8 F4+A4+C5:8 D4+G4+B4:8 E4+G4+C5:8'),N([48,55,52,55,48,55,52,55,45,52,48,52,45,52,48,52,41,48,45,48,41,48,45,48,43,50,47,50,43,50,47,50]).concat([n(48,8)]))
+  ]);
+  return U;
+}
+
+function guitarCourses(){
+  const U=[];const unit=(level,name,lessons)=>U.push({level,name,lessons});const old=(o,l)=>(l.old=o,l);
+  const G=(t,tip,unit,str)=>L(t,tip,unit,T(str));
+  unit('Beginner','First steps',[
+    old('1. Open strings',ex('Open strings','Thinnest string first. Strings from thickest: E A D G B E.','E4 B3 G3 D3 A2 E2')),
+    old('2. First frets',ex('First frets','Press just behind the metal fret, using one finger per fret.','E4 F4 G4 F4 E4 B3 C4 D4 C4 B3')),
+    old('3. A first melody',ex('A first melody','Ode to Joy on the two thinnest strings.','E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2')),
+    old('4. Your first chords: Em and Am',chx('Your first chords: Em and Am','Strum only the strings shown. Let them ring.','Em Em Am Am Em Am Em Am')),
+    old('5. A, D and E',chx('A, D and E','Change chords slowly. Accuracy first, speed later.','A D A E A D E A')),
+    old('6. G and C',chx('G and C','Curve your fingers so open strings can ring.','G C G D G C D G'))
+  ]);
+  unit('Beginner','Notes on the strings',[
+    G('High E string: E, F, G','Open, 1st fret (finger 1), 3rd fret (finger 3).',.7,'E4 F4 G4 F4 E4 G4 F4 E4:2'),
+    G('B string: B, C, D','Open, 1st fret, 3rd fret.',.7,'B3 C4 D4 C4 B3 D4 C4 B3:2'),
+    G('G string: G and A','Open and 2nd fret (finger 2).',.7,'G3 A3 G3 A3 B3 A3 G3:2'),
+    G('Top three strings together','G A on the G string, B C D on the B string, E F G on the high E.',.6,'G3 A3 B3 C4 D4 E4 F4 G4 F4 E4 D4 C4 B3 A3 G3:2')
+  ]);
+  unit('Beginner','Easy melodies',[
+    G('Mary Had a Little Lamb','B string and high E string.',.5,'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4'),
+    G('Hot Cross Buns','E (open), D (B string 3rd fret), C (B string 1st fret).',.55,'E4 D4 C4:2 E4 D4 C4:2 C4:0.5 C4:0.5 C4:0.5 C4:0.5 D4:0.5 D4:0.5 D4:0.5 D4:0.5 E4 D4 C4:2'),
+    G('Twinkle Twinkle Little Star','A is the 5th fret on the high E string.',.5,'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'),
+    G('Jingle Bells chorus','Mostly open E. G is the 3rd fret.',.35,'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4'),
+    G('Ode to Joy (full)','Top two strings.',.5,'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2'),
+    G('Frère Jacques','B and high E strings.',.45,'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2')
+  ]);
+  unit('Beginner','Two-chord songs',[
+    chx('Em and G','Keep your 2nd and 3rd fingers close: Em to G is a small move.','Em G Em G Em G Em Em'),
+    chx('A and D','Lift fingers together and land them together.','A D A D A D A A'),
+    chx('D and A7','A7 is A with one finger lifted.','D A7 D A7 D A7 D D'),
+    chx('E and A','Keep finger 1 near the 1st fret.','E A E A E A E E'),
+    chx('C and G','A common pair. Strum down slowly.','C G C G C G C C'),
+    chx('Am and E','Same shape, moved up one string!','Am E Am E Am E Am Am')
+  ]);
+  unit('Easy','Notes on the bass strings',[
+    G('D string: D, E, F','Open, 2nd fret, 3rd fret.',.7,'D3 E3 F3 E3 D3 F3 E3 D3:2'),
+    G('A string: A, B, C','Open, 2nd fret, 3rd fret.',.7,'A2 B2 C3 B2 A2 C3 B2 A2:2'),
+    G('Low E string: E, F, G','Open, 1st fret, 3rd fret.',.7,'E2 F2 G2 F2 E2 G2 F2 E2:2'),
+    G('C major scale, first position','From C on the A string up to G on the high E string.',.55,'C3 D3 E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 F4 E4 D4 C4 B3 A3 G3 F3 E3 D3 C3:2'),
+    G('Ode to Joy on the low strings','Same tune, one octave lower.',.5,'E3 E3 F3 G3 G3 F3 E3 D3 C3 C3 D3 E3 E3:1.5 D3:0.5 D3:2')
+  ]);
+  unit('Easy','Three-chord songs',[
+    chx('G – C – D','The most common chords in folk and country.','G C D G G C D G'),
+    chx('C – F – G','F is hard at first. Try just the top four strings.','C F G C C F G C'),
+    chx('D – G – A','Bright and happy.','D G A D D G A D'),
+    chx('A – D – E','Rock and blues favourite.','A D E A A D E A'),
+    chx('E – A – B7','B7 uses four fingers. Take your time.','E A B7 E E A B7 E'),
+    chx('Am – Dm – E','A minor key, sad and dramatic.','Am Dm E Am Am Dm E Am')
+  ]);
+  unit('Easy','Seventh chords',[
+    chx('G – G7 – C','G7 leads naturally to C.','G G7 C C G G7 C C'),
+    chx('D – D7 – G','D7 pulls towards G.','D D7 G G D D7 G G'),
+    chx('A – A7 – D','A7 pulls towards D.','A A7 D D A A7 D D'),
+    chx('E – E7 – A','E7 pulls towards A.','E E7 A A E E7 A A'),
+    chx('Em – B7','A classic minor pair.','Em B7 Em B7 Em B7 Em Em')
+  ]);
+  unit('Easy','Pop progressions',[
+    chx('G – D – Em – C','Used in countless pop songs.','G D Em C G D Em C'),
+    chx('C – G – Am – F','The "four chords" of pop.','C G Am F C G Am F'),
+    chx('D – A – Bm – G','Bm is a barre chord: try just the top four strings first.','D A Bm G D A Bm G'),
+    chx('Am – F – C – G','The same four chords, starting on the sad one.','Am F C G Am F C G'),
+    chx('Em – C – G – D','A moody rock progression.','Em C G D Em C G D'),
+    chx('C – Am – F – G','The 1950s progression.','C Am F G C Am F G')
+  ]);
+  unit('Medium','Color chords',[
+    chx('D – Dsus4 – Dsus2','Add and lift your pinky and ring finger on the high E string.','D Dsus4 D Dsus2 D Dsus4 D D'),
+    chx('A – Asus4 – Asus2','Change only one finger.','A Asus4 A Asus2 A Asus4 A A'),
+    chx('Cadd9 – G – Dsus4 – Em7','Keep fingers 3 and 4 planted on the top two strings.','Cadd9 G Dsus4 Em7 Cadd9 G Dsus4 Em7'),
+    chx('Seventh chords: Em7 – Am7 – Dm7 – G7','Soft, jazzy sounds.','Em7 Am7 Dm7 G7 Em7 Am7 Dm7 G7'),
+    chx('Major sevenths: Cmaj7 – Fmaj7','Dreamy and smooth.','Cmaj7 Fmaj7 Cmaj7 Fmaj7 Cmaj7 Fmaj7 Cmaj7 Cmaj7')
+  ]);
+  unit('Medium','First barre chords',[
+    chx('F barre: C – F – G','Press the 1st fret with the whole first finger. Roll it slightly onto its side.','C F G C C F G C'),
+    chx('Am – F – C – G with full F','The full F barre in a pop progression.','Am F C G Am F C G'),
+    chx('Bm: D – Bm – G – A','Bm barre on the 2nd fret, A string shape.','D Bm G A D Bm G A'),
+    chx('F#m: A – F#m – D – E','F#m barre on the 2nd fret, E string shape.','A F#m D E A F#m D E'),
+    chx('B and Bb','A-shape barre chords on the 2nd and 1st frets.','E B A B F Bb C F')
+  ]);
+  unit('Medium','Scales',[
+    G('G major scale, 2 octaves','Open position, from the low E string 3rd fret to the high E string 3rd fret.',.4,'G2 A2 B2 C3 D3 E3 F#3 G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3 F#3 E3 D3 C3 B2 A2 G2:2'),
+    G('A minor pentatonic (5th fret box)','The most used scale in rock and blues. Frets 5 and 8 (7 on middle strings).',.4,'A2 C3 D3 E3 G3 A3 C4 D4 E4 G4 A4 C5 A4 G4 E4 D4 C4 A3 G3 E3 D3 C3 A2:2'),
+    G('E minor pentatonic (open)','Open strings plus frets 2 and 3.',.4,'E2 G2 A2 B2 D3 E3 G3 A3 B3 D4 E4 G4 E4 D4 B3 A3 G3 E3 D3 B2 A2 G2 E2:2'),
+    G('A natural minor, first position','A on the A string to A on the high E string (5th fret).',.4,'A2 B2 C3 D3 E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 G4 F4 E4 D4 C4 B3 A3 G3 F3 E3 D3 C3 B2 A2:2'),
+    G('C major arpeggio','Pick each note of the C chord one at a time.',.45,'C3 E3 G3 C4 E4 G4 E4 C4 G3 E3 C3:2')
+  ]);
+  unit('Medium','Riffs and licks',[
+    G('Blues scale in A','The pentatonic plus one extra "blue" note (D#).',.35,'A2 C3 D3 D#3 E3 G3 A3 C4 D4 D#4 E4 G4 A4 G4 E4 D#4 D4 C4 A3 G3 E3 D#3 D3 C3 A2:2'),
+    G('Blues scale in E (open)','Open position. The blue note is A#.',.35,'E2 G2 A2 A#2 B2 D3 E3 G3 A3 A#3 B3 D4 E4 D4 B3 A#3 A3 G3 E3 D3 B2 A#2 A2 G2 E2:2'),
+    G('Classic pentatonic lick','Descending in groups of three. Use alternate picking: down-up.',.3,'C5 A4 G4 A4 G4 E4 G4 E4 D4 E4 D4 C4 D4 C4 A3 C4 A3 G3 A3:3'),
+    G('G chord arpeggio','Low to high through the G chord.',.4,'G2 B2 D3 G3 B3 G4 B3 G3 D3 B2 G2:2')
+  ]);
+  unit('Hard','Barre chords everywhere',[
+    chx('Gm – Cm – D','Minor barre chords on the 3rd fret.','Gm Cm D Gm Gm Cm D Gm'),
+    chx('C#m – A – E – B','A pop progression in E with two barres.','C#m A E B C#m A E B'),
+    chx('Fm – Bb – C','F minor barre on the 1st fret: the hardest one.','Fm Bb C Fm Fm Bb C Fm'),
+    chx('E – G#m – C#m – B','Four chords, three of them barres.','E G#m C#m B E G#m C#m B'),
+    chx('Bm – G – D – A (faster)','Quicker changes: about 1.5 seconds per chord.','Bm G D A Bm G D A',1.5)
+  ]);
+  const bl=(a,b,c)=>[a,a,a,a,b,b,a,a,c,b,a,c].join(' ');
+  unit('Hard','12-bar blues',[
+    chx('12-bar blues in A','A7 D7 E7. The backbone of blues and rock and roll.',bl('A7','D7','E7'),1.6),
+    chx('12-bar blues in E','E7 A7 B7.',bl('E7','A7','B7'),1.6),
+    chx('12-bar blues in G','G7 C7 D7.',bl('G7','C7','D7'),1.6)
+  ]);
+  unit('Hard','Fast chord changes',[
+    chx('G – C – D – Em, fast','About 1.2 seconds per chord. Keep strumming even if a chord is not perfect.','G C D Em G C D Em G C D Em',1.2),
+    chx('Am – F – C – G, fast','Barre F at speed.','Am F C G Am F C G Am F C G',1.2),
+    chx('D – A – Bm – G, fast','Barre Bm at speed.','D A Bm G D A Bm G D A Bm G',1.1),
+    chx('All open chords','Every open chord in a row.','C A G E D Am Em Dm C A G E D Am Em Dm',1.3)
+  ]);
+  unit('Hard','Scales, 2 octaves and beyond',[
+    G('A major scale, 2 octaves','Shift up the neck for the top octave.',.3,'A2 B2 C#3 D3 E3 F#3 G#3 A3 B3 C#4 D4 E4 F#4 G#4 A4 G#4 F#4 E4 D4 C#4 B3 A3 G#3 F#3 E3 D3 C#3 B2 A2:2'),
+    G('E natural minor, 2 octaves','Open position.',.3,'E2 F#2 G2 A2 B2 C3 D3 E3 F#3 G3 A3 B3 C4 D4 E4 D4 C4 B3 A3 G3 F#3 E3 D3 C3 B2 A2 G2 F#2 E2:2'),
+    G('Chromatic warm-up','Frets 1 2 3 4 on each string, one finger per fret.',.25,'F2 F#2 G2 G#2 A#2 B2 C3 C#3 D#3 E3 F3 F#3 G#3 A3 A#3 B3 C4 C#4 D4 D#4 F4 F#4 G4 G#4:1'),
+    G('A minor pentatonic, fast','Same box as before, twice as fast.',.22,'A2 C3 D3 E3 G3 A3 C4 D4 E4 G4 A4 C5 A4 G4 E4 D4 C4 A3 G3 E3 D3 C3 A2:2')
+  ]);
+  unit('Hard','Fingerpicking',[
+    G('Fingerpicking C and Am','Thumb plays the bass string, then fingers 1 2 3 pick strings 3 2 1.',.3,'C3 G3 C4 E4 C3 G3 C4 E4 A2 A3 C4 E4 A2 A3 C4 E4 C3 G3 C4 E4 A2 A3 C4 E4 C3:4'),
+    G('Fingerpicking G and D','G: low E string bass. D: open D string bass.',.3,'G2 G3 B3 G4 G2 G3 B3 G4 D3 A3 D4 F#4 D3 A3 D4 F#4 G2 G3 B3 G4 D3 A3 D4 F#4 G2:4'),
+    G('Fingerpicking C – Am – F – G','The pop progression, fingerpicked.',.28,'C3 G3 C4 E4 A2 A3 C4 E4 F2 A3 C4 F4 G2 G3 B3 G4 C3 G3 C4 E4 A2 A3 C4 E4 F2 A3 C4 F4 G2 G3 B3 G4 C3:4')
+  ]);
+  return U;
+}
+const COURSES={piano:pianoCourses(),guitar:guitarCourses()};
+/* every lesson gets a number and an id; old ticks from earlier versions carry over */
+for(const inst of ['piano','guitar']){let i=0;COURSES[inst].forEach(u=>u.lessons.forEach(l=>{l.no=++i;l.unit=u.name;l.lv=u.level;l.id=inst+':'+l.title;}));}
+return COURSES;
+})();
+const LEVELS=['Beginner','Easy','Medium','Hard'];
+const lessonDone=(inst,l,done)=>!!(done[l.id]||(l.old&&done[inst+l.old]));
 
 /* ---------- Big library: songs/index.js lists the songs, songs/packN.js hold the notes ---------- */
 const PACKS={},packWait={};
@@ -714,7 +1017,7 @@ function audio(){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC) return null;
     ac=new AC();master=ac.createGain();master.gain.value=.8;
     const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination);
-    setTimeout(loadPiano,0);
+    setTimeout(()=>{loadPiano();loadGuitar();},0);
   }
   if(ac.state!=='running') ac.resume();
   return ac;
@@ -739,34 +1042,40 @@ function pluckBuffer(m){
 /* ---------- Grand piano: real recordings of a Yamaha C5 grand (Salamander Grand Piano, CC BY 3.0) ----------
    sounds/piano.js holds 30 short recordings (one every 3 keys). Each key plays the nearest recording,
    tuned up or down a little. Until they are ready (or if the file is missing) the old built-in tone is used. */
-const PIANO={bufs:new Map(),keys:[],state:'idle'};
-function loadPiano(){
-  if(PIANO.state!=='idle')return;PIANO.state='loading';
+const mkSampler=(file,global,center)=>({file,global,center,bufs:new Map(),keys:[],state:'idle'});
+const PIANO=mkSampler('sounds/piano.js','PIANO_SAMPLES',62),GUITAR=mkSampler('sounds/guitar.js','GUITAR_SAMPLES',55);
+function loadSamples(X){
+  if(X.state!=='idle')return;X.state='loading';
   const go=async()=>{
-    const src=window.PIANO_SAMPLES;if(!src){PIANO.state='failed';return;}
-    const a=audio();if(!a){PIANO.state='failed';return;}
-    /* middle of the keyboard first, so the notes you hear most are ready soonest */
-    const order=Object.keys(src).map(Number).sort((x,y)=>Math.abs(x-62)-Math.abs(y-62));
+    const src=window[X.global];if(!src){X.state='failed';return;}
+    const a=audio();if(!a){X.state='failed';return;}
+    /* middle of the range first, so the notes you hear most are ready soonest */
+    const order=Object.keys(src).map(Number).sort((x,y)=>Math.abs(x-X.center)-Math.abs(y-X.center));
     for(const m of order){
       try{
         const bin=atob(src[m]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
         const buf=await new Promise((ok,no)=>{const r=a.decodeAudioData(u.buffer,ok,no);if(r&&r.then)r.then(ok,no);});
-        PIANO.bufs.set(m,buf);PIANO.keys=[...PIANO.bufs.keys()].sort((x,y)=>x-y);
+        X.bufs.set(m,buf);X.keys=[...X.bufs.keys()].sort((x,y)=>x-y);
       }catch(e){}
       await new Promise(r=>setTimeout(r,0));
     }
-    delete window.PIANO_SAMPLES;PIANO.state=PIANO.bufs.size?'ready':'failed';
+    delete window[X.global];X.state=X.bufs.size?'ready':'failed';
   };
-  if(window.PIANO_SAMPLES){go();return;}
-  const sc=document.createElement('script');sc.src='sounds/piano.js';sc.onload=go;sc.onerror=()=>{PIANO.state='failed';};document.head.append(sc);
+  if(window[X.global]){go();return;}
+  const sc=document.createElement('script');sc.src=X.file;sc.onload=go;sc.onerror=()=>{X.state='failed';};document.head.append(sc);
 }
-function nearestSample(m){let best=null,bd=99;for(const k of PIANO.keys){const d=Math.abs(k-m);if(d<bd){bd=d;best=k;}}return bd<=4?best:null;}
+const loadPiano=()=>loadSamples(PIANO),loadGuitar=()=>loadSamples(GUITAR);
+function nearestSample(m,X=PIANO){let best=null,bd=99;for(const k of X.keys){const d=Math.abs(k-m);if(d<bd){bd=d;best=k;}}return bd<=4?best:null;}
 /* start a note now (or after delay); returns a handle with stop() for held keys */
 function noteOn(m,{delay=0,dur=null,vol=.22,kind=S.inst}={}){
   const a=audio();if(!a) return {stop(){}};
   const t=a.currentTime+delay,g=a.createGain();g.connect(master);
   const nodes=[];
-  if(kind==='guitar'){
+  if(kind==='guitar'&&SET.realGuitar!==false&&nearestSample(m,GUITAR)!==null){
+    const k=nearestSample(m,GUITAR),src=a.createBufferSource();src.buffer=GUITAR.bufs.get(k);src.playbackRate.value=Math.pow(2,(m-k)/12);
+    const gv=vol*2.4;g.gain.setValueAtTime(gv,t);src.connect(g);src.start(t);nodes.push(src);
+    if(dur!=null){const end=t+Math.max(.3,dur);g.gain.setValueAtTime(gv,end);g.gain.setTargetAtTime(.0001,end,.1);src.stop(end+1);}
+  }else if(kind==='guitar'){
     const s=a.createBufferSource();s.buffer=pluckBuffer(m);s.connect(g);g.gain.value=vol*1.6;s.start(t);nodes.push(s);
     if(dur!=null){g.gain.setValueAtTime(vol*1.6,t+Math.max(.15,dur));g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.15,dur)+.25);s.stop(t+Math.max(.15,dur)+.3);}
   }else if(SET.grand!==false&&nearestSample(m)!==null){
@@ -1129,7 +1438,8 @@ function finish(){
   const pct=S.total?Math.max(0,Math.round(100*S.hit/(S.total+(S.mode==='practice'?S.wrong:Math.max(0,S.wrong-S.total*.2))))):0;
   const stars=pct>=90?3:pct>=70?2:pct>=40?1:0;
   say('<span class="big">'+starsHtml(stars)+' '+pct+'%</span><br>'+(pct>=70?'Nice work!':'Slow the speed down and try again.'));
-  if(S.lesson&&(S.mode==='practice'||pct>=70)){const d=store.get('done',{});d[S.lesson]=true;store.set('done',d);}
+  if(S.lesson&&(S.mode==='practice'||pct>=70)){const d=store.get('done',{});d[S.lesson]=true;store.set('done',d);
+    const nx=nextLessonAfter(S.song);if(nx){const m=$('msg');const b=document.createElement('button');b.className='small';b.style.marginTop='6px';b.innerHTML=ICON('play')+'Next lesson: '+esc(nx.no+'. '+nx.title);b.onclick=()=>openLesson(nx);m.append(document.createElement('br'),b);}}
   if(!S.lesson){
     const sc=store.get('scores',{}),k=scoreKey(),old=sc[k];
     if(!old||pct>old.pct){sc[k]={pct,stars,mode:S.mode,date:today()};store.set('scores',sc);if(old)toast('New best score!');}
@@ -1469,12 +1779,31 @@ let shelf=store.get('shelf','pop'),levelFilter='All';
 function home(){
   hush();releaseAll();S.song=null;S.playing=false;SCORE_CACHE=null;
   showView('home');
-  const done=store.get('done',{});
-  $('courses').textContent='';
-  const list=COURSES[S.inst];
-  $('courseCount').textContent='('+list.filter(l=>done[S.inst+l.title]).length+' of '+list.length+' done)';
-  list.forEach(l=>{const id=S.inst+l.title;card($('courses'),{title:(done[id]?'✓ ':'')+l.title,lesson:true},()=>{audio();S.mode='practice';load(l,id);},l.tip);});
+  renderCourses();
   renderShelves();songList();$('myCount').textContent='('+MINE.length+')';
+}
+/* ---------- Courses page: pick a difficulty, then work through its units in order ---------- */
+const allLessons=inst=>COURSES[inst].flatMap(u=>u.lessons);
+function openLesson(l){audio();S.mode='practice';load(l,l.id);}
+function nextLessonAfter(l){const all=allLessons(S.inst),done=store.get('done',{});const i=all.indexOf(l);return all.slice(i+1).find(x=>!lessonDone(S.inst,x,done))||all[i+1]||null;}
+function renderCourses(){
+  const done=store.get('done',{}),units=COURSES[S.inst],all=allLessons(S.inst);
+  const nDone=all.filter(l=>lessonDone(S.inst,l,done)).length;
+  $('courseCount').textContent='('+nDone+' of '+all.length+' done)';
+  const next=all.find(l=>!lessonDone(S.inst,l,done));
+  let lv=store.get('courseLv_'+S.inst,null);if(!LEVELS.includes(lv))lv=next?next.lv:'Beginner';
+  const box=$('courses');box.textContent='';
+  if(next){const b=document.createElement('button');b.className='primary';b.style.marginBottom='8px';b.innerHTML=ICON('play')+'Continue: '+esc(next.no+'. '+next.title);b.onclick=()=>openLesson(next);box.append(b);}
+  const chips=document.createElement('div');chips.className='chips';box.append(chips);
+  for(const L of LEVELS){const ls=units.filter(u=>u.level===L).flatMap(u=>u.lessons),d=ls.filter(l=>lessonDone(S.inst,l,done)).length;
+    const c=document.createElement('button');c.className='chip'+(L===lv?' on':'');c.innerHTML='<span class="badge '+L+'">'+L+'</span> '+d+'/'+ls.length;
+    c.onclick=()=>{store.set('courseLv_'+S.inst,L);renderCourses();};chips.append(c);}
+  for(const u of units.filter(u=>u.level===lv)){
+    const h=document.createElement('h3');h.className='unit';const d=u.lessons.filter(l=>lessonDone(S.inst,l,done)).length;
+    h.textContent=u.name+' ';const sm=document.createElement('small');sm.textContent=d+' of '+u.lessons.length+' done';h.append(sm);box.append(h);
+    const grid=document.createElement('div');grid.className='grid';box.append(grid);
+    u.lessons.forEach(l=>card(grid,{title:(lessonDone(S.inst,l,done)?'✓ ':'')+l.no+'. '+l.title,lesson:true},()=>openLesson(l),l.tip));
+  }
 }
 function allSongs(){
   const lib=S.inst==='guitar'?LIB:LIB.filter(s=>s.inst!=='guitar');
@@ -1533,7 +1862,7 @@ function renderMe(){
   const sc=store.get('scores',{});const n3=Object.values(sc).filter(s=>s.stars===3).length;
   const done=store.get('done',{});
   $('stats').innerHTML='<span class="stat"><b>'+Math.round(td)+'</b><small>minutes today</small></span><span class="stat"><b>'+Math.round(total)+'</b><small>minutes in total</small></span><span class="stat"><b>'+Object.keys(sc).length+'</b><small>songs scored</small></span><span class="stat"><b>'+n3+'</b><small>3-star songs</small></span><span class="stat"><b>'+Object.keys(done).length+'</b><small>lessons done</small></span>';
-  $('setOctave').checked=SET.octave;$('setAny').checked=SET.any;$('setNames').checked=SET.names;$('setGrand').checked=SET.grand!==false;
+  $('setOctave').checked=SET.octave;$('setAny').checked=SET.any;$('setNames').checked=SET.names;$('setGrand').checked=SET.grand!==false;$('setRealGuitar').checked=SET.realGuitar!==false;
 }
 
 /* ---------- Backup ---------- */
@@ -1610,6 +1939,7 @@ $('setOctave').onchange=e=>{SET.octave=e.target.checked;saveSet();};
 $('setAny').onchange=e=>{SET.any=e.target.checked;saveSet();};
 $('setNames').onchange=e=>{SET.names=e.target.checked;saveSet();};
 $('setGrand').onchange=e=>{SET.grand=e.target.checked;saveSet();if(SET.grand)loadPiano();tone(60,.6);};
+$('setRealGuitar').onchange=e=>{SET.realGuitar=e.target.checked;saveSet();if(SET.realGuitar)loadGuitar();noteOn(52,{dur:1.5,kind:'guitar',vol:.3});};
 $('exportBtn').onclick=exportBackup;
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value='';};
@@ -1625,8 +1955,10 @@ S.inst=store.get('inst','piano');
 loadMine().then(()=>{pick(S.inst);});
 requestAnimationFrame(frame);
 /* test hook used by the automated checks */
-window.__app={S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home};
-window.__pianoState=()=>PIANO.state+':'+PIANO.bufs.size;
+window.__app={S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
+window.__hc=(ch,c)=>hearsChord(ch,c);
+window.__pianoState=()=>PIANO.state+':'+PIANO.bufs.size;window.__guitarState=()=>GUITAR.state+':'+GUITAR.bufs.size;
+window.__hc=(ch,c)=>hearsChord(ch,c);
 window.__pianoState=()=>PIANO.state+":"+PIANO.bufs.size;
 </script>
 </body>

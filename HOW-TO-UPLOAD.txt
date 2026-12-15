@@ -1,0 +1,17 @@
+My Music Teacher - music.2 (Dec 15, 2026)
+
+HOW TO UPLOAD
+Upload everything in this zip to your GitHub repository (top level), keeping the "songs" folder as a folder:
+  index.html, manifest.webmanifest, icon-180.png, icon-192.png, icon-512.png, songs/
+Replace the files from music.1. You can delete old library1.js and library2.js if they are still there.
+
+IPHONE HOME-SCREEN ICON
+Open your GitHub Pages link in Safari > Share button > "Add to Home Screen". The logo becomes the app icon.
+(If you added it before, delete the old home-screen icon and add it again.)
+
+NEW IN music.2
+- Upload many MIDI files at once, or a .zip full of them (Songs page > "Upload MIDI files or .zip").
+  They are stored in a song database on your device and appear under the "My uploads" shelf.
+  "Manage my uploads" lets you search, open and delete them.
+- Streak counter removed.
+- The logo is now the real app icon (icon files + manifest).

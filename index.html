@@ -215,6 +215,7 @@ details[open]>summary:after{transform:rotate(225deg)}
 .hwWrap{order:7;position:relative}
 #inst{order:8}
 #tools{order:10}
+#dTabs{order:9;margin-top:12px}
 #credit{order:11}
 .row.quick{flex-wrap:wrap;row-gap:8px;margin-top:0!important}
 .row.quick select{min-width:8.6em;flex:0 0 auto}
@@ -358,6 +359,76 @@ body.light #board{background:#2a2c3a}
   .ctrls{grid-template-columns:1fr}
   #restart span{display:inline}
 }
+/* ---------- music.12: cleaner layout ---------- */
+.subnav{flex:none;display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:4px 0 12px;overflow-x:auto;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:1 0 auto;background:transparent;border:0;border-radius:10px;min-height:38px;padding:6px 14px;color:var(--dim);font-weight:650;white-space:nowrap}
+.subnav button small{color:var(--dim);font-weight:500;font-size:.78rem;margin-left:4px}
+.subnav button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3),0 0 0 1px var(--line2)}
+body.light .subnav button.on{background:#fff}
+.hpane,.tpane,.dpane{display:none}
+#levelQ{display:none!important}
+.hpane.show,.tpane.show,.dpane.show{display:block}
+.searchRow{position:relative;margin-top:2px}
+.chips.sub .chip{font-size:.82rem;min-height:32px;padding:4px 12px}
+.hseg button{padding:6px 10px;min-height:36px;font-weight:700}
+.hseg .lg{display:inline}
+.dtabs{margin:6px 0 8px}
+.dpane .ctrl{margin-bottom:8px}
+.dpane .ctrl select{width:100%}
+.dpane .row select{width:auto;flex:1}
+label.tog{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.9rem}
+.sech{margin-top:22px}
+.setlist{display:flex;flex-direction:column;gap:8px}
+details.set{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:0 14px;box-shadow:var(--shadow)}
+details.set>summary{display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700;cursor:pointer;list-style:none}
+details.set>summary::-webkit-details-marker{display:none}
+details.set>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
+details.set[open]>summary::after{transform:rotate(-135deg)}
+details.set[open]{padding-bottom:12px}
+.row.wrap{flex-wrap:wrap;gap:10px}
+/* results card */
+.result{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(5,6,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:12px}
+.rcard{background:var(--bg2);border:1px solid var(--line2);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:16px 18px;width:min(560px,100%);max-height:100%;overflow:auto;animation:pop .25s ease}
+.rtop{display:flex;align-items:center;gap:14px}
+.rpct{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.rtop .stars svg{width:26px;height:26px}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.rgrid div{background:var(--card);border-radius:12px;padding:8px 10px}
+.rgrid b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.rgrid small{color:var(--dim);font-size:.75rem}
+.rbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.spark{display:block;width:100%;height:70px}
+.spark .ln{fill:none;stroke:var(--r);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.spark .ar{fill:var(--r);opacity:.12}
+.spark .dt{fill:var(--r)}
+.spark .gl{stroke:var(--line2);stroke-width:1}
+.spark text{fill:var(--dim);font-size:10px}
+.hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.hrow:first-child{border-top:0}
+.hrow .ht{flex:1;min-width:0}
+.hrow .ht b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
+.hrow .ht small{color:var(--dim);font-size:.78rem}
+.hrow svg.mini{width:110px;height:32px;flex:none}
+.hrow .hp{font-weight:800;min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+/* ear training */
+.etMsg{font-size:1.25rem;font-weight:700;margin:12px 0 4px;min-height:1.6em}
+.etKeys{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.etKeys button{min-width:46px;min-height:58px;flex-direction:column;font-weight:750}
+.etKeys button.blk{background:#1d1f2b;color:#fff;border-color:#000}
+body.light .etKeys button.blk{background:#2a2c3a}
+.etKeys button.good{background:var(--ok);color:#0b1b10;border-color:transparent}
+.etKeys button.bad{background:var(--bad);color:#fff;border-color:transparent}
+#bandBtn.on,#bandBtn2.on{background:var(--r);color:#0b1b10}
+.genreSel{font-size:.8rem;padding:2px 6px;min-height:30px;max-width:11em}
+@media (max-width:560px){.rgrid{grid-template-columns:repeat(2,1fr)}.hseg .lg{display:none}.hseg{order:6}.rpct{font-size:2.1rem}}
+@media (orientation:landscape) and (max-height:560px){
+  .rcard{padding:12px 16px}
+  .rgrid{margin:8px 0}
+  .spark{height:56px}
+  .hseg button{min-height:34px;padding:4px 8px}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:900px){.hseg .lg{display:none}}
 </style>
 </head>
 <body>
@@ -397,6 +468,9 @@ body.light #board{background:#2a2c3a}
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
   <symbol id="i-pop" viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 9l-5.2 4.2L17.6 20 12 16.2 6.4 20l1.8-6.8L3 9l6.6-.4z"/></symbol>
+  <symbol id="i-drum" viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="8" ry="3.2"/><path d="M4 9v7c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V9"/><path d="M7 3l4 5M17 3l-4 5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
  </defs>
 </svg>
 
@@ -412,9 +486,9 @@ body.light #board{background:#2a2c3a}
   </div>
 </header>
 <nav id="nav">
-  <button data-view="home" class="on"><svg class="i"><use href="#i-music" xlink:href="#i-music"/></svg><span>Songs</span></button>
-  <button data-view="tuner"><svg class="i"><use href="#i-fork" xlink:href="#i-fork"/></svg><span>Tuner</span></button>
-  <button data-view="check"><svg class="i"><use href="#i-gauge" xlink:href="#i-gauge"/></svg><span>Mic check</span></button>
+  <button data-view="home" class="on"><svg class="i"><use href="#i-music" xlink:href="#i-music"/></svg><span>Library</span></button>
+  <button data-view="train"><svg class="i"><use href="#i-target" xlink:href="#i-target"/></svg><span>Train</span></button>
+  <button data-view="tuner"><svg class="i"><use href="#i-fork" xlink:href="#i-fork"/></svg><span>Tools</span></button>
   <button data-view="me"><svg class="i"><use href="#i-user" xlink:href="#i-user"/></svg><span>Me</span></button>
 </nav>
 
@@ -422,41 +496,88 @@ body.light #board{background:#2a2c3a}
   <!-- ============ Songs and courses ============ -->
   <section id="home" class="view show">
     <div id="goalBar" class="goal" role="button" tabindex="0" style="display:none"></div>
-    <details id="courseBox">
-      <summary><svg class="i"><use href="#i-book" xlink:href="#i-book"/></svg>Courses <small id="courseCount" style="color:var(--dim);font-weight:400"></small></summary>
+    <div class="subnav" id="homeTabs" role="tablist" aria-label="Library">
+      <button data-ht="songs" class="on">Songs</button>
+      <button data-ht="courses">Courses <small id="courseCount"></small></button>
+      <button data-ht="uploads">My uploads <small id="myCount"></small></button>
+      <button data-ht="chords" id="htChords" style="display:none">Chord charts</button>
+    </div>
+    <div class="hpane show" data-pane="songs">
+      <div class="searchRow"><input id="search" type="search" placeholder="Search songs or composers" autocomplete="off" enterkeyhint="search"></div>
+      <div class="chips" id="shelves"></div>
+      <div class="chips sub" id="levels"></div>
+      <p class="hint" id="songCount"></p>
+      <div id="songs"></div>
+    </div>
+    <div class="hpane" data-pane="courses" id="courseBox">
       <p class="hint">Pick a difficulty, then work through the lessons in order. A tick appears when you finish one.</p>
       <div id="courses"></div>
-    </details>
-    <details id="chordLib" style="display:none">
-      <summary><svg class="i"><use href="#i-guitar" xlink:href="#i-guitar"/></svg>Chord charts <small style="color:var(--dim);font-weight:400">finger positions for every chord</small></summary>
-      <p class="hint">Tap a chart to hear the chord. Numbers are fingers: 1 index, 2 middle, 3 ring, 4 pinky. × means don’t play that string, ○ means play it open. A long bar is a barre: one finger presses several strings.</p>
-      <div id="chordLibGrid"></div>
-    </details>
-    <h2>Songs</h2>
-    <div style="position:relative;margin-top:8px"><input id="search" type="search" placeholder="Search songs or composers" autocomplete="off" enterkeyhint="search"></div>
-    <div class="chips" id="shelves"></div>
-    <div class="chips" id="levels"></div>
-    <p class="hint" id="songCount"></p>
-    <div id="songs"></div>
-    <h2>My uploaded songs</h2>
-    <div class="panel" id="upPanel">
-      <p class="hint">Upload as many MIDI files (.mid) as you like at once, or one <b>.zip</b> full of them. They are saved in a song database on this device and show up under the <b>My uploads</b> shelf. Duplicates (same name or same notes as a song already in the app) are skipped automatically. Only upload music you are allowed to use.</p>
-      <div class="drop" id="drop">
-        <div class="row" style="justify-content:center">
-          <button id="fileBtn" type="button"><svg class="i"><use href="#i-upload" xlink:href="#i-upload"/></svg>Upload MIDI files or .zip</button>
-          <button id="folderBtn" type="button" class="desk"><svg class="i"><use href="#i-music" xlink:href="#i-music"/></svg>Upload a whole folder</button>
+    </div>
+    <div class="hpane" data-pane="uploads">
+      <div class="panel" id="upPanel">
+        <p class="hint">Upload MIDI files (.mid) or one <b>.zip</b> full of them. They are saved on this device, sorted into genres automatically (a best guess you can change), and duplicates are skipped. Only upload music you are allowed to use.</p>
+        <div class="drop" id="drop">
+          <div class="row" style="justify-content:center">
+            <button id="fileBtn" type="button" class="primary"><svg class="i"><use href="#i-upload" xlink:href="#i-upload"/></svg>Upload MIDI files or .zip</button>
+            <button id="folderBtn" type="button" class="desk"><svg class="i"><use href="#i-music" xlink:href="#i-music"/></svg>Upload a whole folder</button>
+          </div>
+          <p style="margin-top:8px;font-size:.85rem">On a computer you can also drag files here.</p>
         </div>
-        <p style="margin-top:8px;font-size:.85rem">On a computer you can also drag files here.</p>
+        <input type="file" id="file" multiple accept=".mid,.midi,.kar,.zip,audio/midi,audio/x-midi,application/zip" style="display:none">
+        <input type="file" id="folder" webkitdirectory multiple style="display:none">
+        <div class="meter" id="upMeter" style="display:none"><div></div></div>
+        <p class="hint" id="fileMsg"></p>
       </div>
-      <input type="file" id="file" multiple accept=".mid,.midi,.kar,.zip,audio/midi,audio/x-midi,application/zip" style="display:none">
-      <input type="file" id="folder" webkitdirectory multiple style="display:none">
-      <div class="meter" id="upMeter" style="display:none"><div></div></div>
-      <p class="hint" id="fileMsg"></p>
-      <details id="manage"><summary>Manage my uploads <small id="myCount" style="color:var(--dim);font-weight:400"></small></summary>
+      <details id="manage" class="panel"><summary>Manage my uploads: rename, change genre, delete</summary>
         <input id="mySearch" type="search" placeholder="Search my uploads" autocomplete="off">
         <div class="mylist" id="myList"></div>
-        <div class="row" style="margin-top:8px"><button id="dedupe" class="small">Remove duplicates</button><button id="delAll" class="small">Delete all uploads</button></div>
+        <div class="row" style="margin-top:8px"><button id="regenre" class="small">Re-guess all genres</button><button id="dedupe" class="small">Remove duplicates</button><button id="delAll" class="small">Delete all uploads</button></div>
       </details>
+    </div>
+    <div class="hpane" data-pane="chords">
+      <details id="chordLib" open>
+        <summary>Chord charts <small style="color:var(--dim);font-weight:400">finger positions for every chord</small></summary>
+        <p class="hint">Tap a chart to hear the chord. Numbers are fingers: 1 index, 2 middle, 3 ring, 4 pinky. × means don’t play that string, ○ means play it open. A long bar is a barre: one finger presses several strings.</p>
+        <div id="chordLibGrid"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ Train: sight-reading and ear training ============ -->
+  <section id="train" class="view">
+    <div class="subnav" id="trainTabs" role="tablist" aria-label="Train">
+      <button data-tt="sight" class="on">Sight-reading</button>
+      <button data-tt="ear">Ear training</button>
+    </div>
+    <div class="tpane show" data-tpane="sight">
+      <div class="panel">
+        <b>Sight-reading drills</b>
+        <p class="hint">A brand-new short tune every time, shown as sheet music. Play it on your piano (or guitar) without practising it first. The tune waits for each note.</p>
+        <div class="row wrap">
+          <label class="hint">Level <select id="srLevel"><option value="1">Beginner: 5 notes, one hand</option><option value="2">Easy: one octave</option><option value="3">Medium: wider, with sharps and flats</option><option value="4">Hard: both hands</option></select></label>
+          <label class="hint">Length <select id="srLen"><option value="8">8 notes</option><option value="12" selected>12 notes</option><option value="16">16 notes</option></select></label>
+        </div>
+        <button id="srGo" class="primary"><svg class="i"><use href="#i-play" xlink:href="#i-play"/></svg>New tune</button>
+        <p class="hint" id="srStats"></p>
+      </div>
+    </div>
+    <div class="tpane" data-tpane="ear">
+      <div class="panel ear">
+        <b>Ear training</b>
+        <p class="hint">Listen, then play back what you heard on your instrument (mic on) or on the keys below. You get 3 tries before the answer is shown.</p>
+        <div class="row wrap">
+          <label class="hint">What to hear <select id="etKind"><option value="note">Single notes</option><option value="int">Two notes (intervals)</option><option value="chord">Chords</option><option value="tune">Short tunes (3 notes)</option></select></label>
+          <label class="hint">Range <select id="etRange"><option value="5">C to G (5 notes)</option><option value="8" selected>One octave, white keys</option><option value="12">One octave, all keys</option><option value="24">Two octaves</option></select></label>
+        </div>
+        <div class="row">
+          <button id="etNew" class="primary"><svg class="i"><use href="#i-play" xlink:href="#i-play"/></svg>New sound</button>
+          <button id="etAgain"><svg class="i"><use href="#i-restart" xlink:href="#i-restart"/></svg>Hear it again</button>
+          <button id="etShow" class="small">Show answer</button>
+        </div>
+        <div id="etMsg" class="etMsg">Tap <b>New sound</b> to start.</div>
+        <div id="etScore" class="hint"></div>
+        <div id="etKeys" class="etKeys"></div>
+      </div>
     </div>
   </section>
 
@@ -466,14 +587,18 @@ body.light #board{background:#2a2c3a}
       <button id="back" class="icon ghost" aria-label="Back"><svg class="i"><use href="#i-back" xlink:href="#i-back"/></svg></button>
       <div class="ptitle"><b id="title"></b><div id="qInfo" class="qinfo" style="display:none"></div></div>
       <div class="seg" id="modes" role="group" aria-label="Mode">
-        <button data-mode="listen"><svg class="i"><use href="#i-ear" xlink:href="#i-ear"/></svg>Listen</button>
-        <button data-mode="practice"><svg class="i"><use href="#i-target" xlink:href="#i-target"/></svg>Practice</button>
+        <button data-mode="listen"><svg class="i"><use href="#i-ear" xlink:href="#i-ear"/></svg><span class="lg">Listen</span><span class="sm">Listen</span></button>
+        <button data-mode="practice"><svg class="i"><use href="#i-target" xlink:href="#i-target"/></svg><span class="lg">Wait mode</span><span class="sm">Wait</span></button>
         <button data-mode="play"><svg class="i"><use href="#i-star" xlink:href="#i-star"/></svg><span class="lg">Play in time</span><span class="sm">Play</span></button>
       </div>
+      <div class="seg hseg" id="handSeg" role="group" aria-label="Hands" style="display:none">
+        <button data-hand="l" title="Left hand only">L<span class="lg">eft</span></button>
+        <button data-hand="b" title="Both hands">Both</button>
+        <button data-hand="r" title="Right hand only">R<span class="lg">ight</span></button>
+      </div>
       <div class="pact">
-        <button id="restart" class="icon ghost" aria-label="Restart"><svg class="i"><use href="#i-restart" xlink:href="#i-restart"/></svg><span>Restart</span></button>
-        <button id="plBtn" class="icon ghost" aria-label="Add to a playlist"><svg class="i"><use href="#i-list" xlink:href="#i-list"/></svg></button>
-        <button id="favBtn" class="icon ghost" aria-label="Favorite"><svg class="i"><use href="#i-heart" xlink:href="#i-heart"/></svg></button>
+        <button id="restart" class="icon ghost" aria-label="Restart"><svg class="i"><use href="#i-restart" xlink:href="#i-restart"/></svg></button>
+        <button id="bandBtn" class="icon ghost" aria-label="Backing band (drums and bass)" title="Backing band"><svg class="i"><use href="#i-drum" xlink:href="#i-drum"/></svg></button>
         <div id="micLive" class="micLive" style="display:none" title="What the mic hears"><span class="lvl"><i></i></span><b></b><small></small></div>
         <button id="micBtn2" class="icon ghost" aria-label="Microphone"><svg class="i"><use href="#i-micoff" xlink:href="#i-micoff"/></svg></button>
         <button id="toolsBtn" class="icon ghost" aria-label="Practice tools"><svg class="i"><use href="#i-sliders" xlink:href="#i-sliders"/></svg></button>
@@ -482,67 +607,99 @@ body.light #board{background:#2a2c3a}
     <div id="plPanel" class="panel" style="display:none"></div>
     <div id="drawer" aria-label="Practice tools">
       <div class="dhead"><b>Practice tools</b><button id="drawerClose" class="icon ghost" aria-label="Close"><svg class="i"><use href="#i-x" xlink:href="#i-x"/></svg></button></div>
-      <div class="pstrip">
-        <div class="row quick" style="margin-top:8px">
-      <select id="levelQ" aria-label="Level"><option value="1">Beginner</option><option value="2">Easy</option><option value="3">Medium</option><option value="4">Hard</option></select>
-      <button id="slowerQ" class="icon" aria-label="Slower"><svg class="i"><use href="#i-minus" xlink:href="#i-minus"/></svg></button>
-      <output id="speedQ" style="font-weight:700;min-width:3.2em;text-align:center">100%</output>
-      <button id="fasterQ" class="icon" aria-label="Faster"><svg class="i"><use href="#i-plus" xlink:href="#i-plus"/></svg></button>
-      <button id="gtrStyle" style="display:none"></button>
-      <select id="viewSel" aria-label="How the notes are shown"></select>
-      <button id="recBtn" aria-label="Record yourself"><svg class="i"><use href="#i-mic" xlink:href="#i-mic"/></svg>Record</button>
-    </div>
-        <div class="chips" id="sections" style="display:none" aria-label="Song sections"></div>
+      <div class="subnav dtabs" id="dTabs" role="tablist">
+        <button data-dt="basic" class="on">Basics</button>
+        <button data-dt="loop">Loop</button>
+        <button data-dt="extra">Extras</button>
       </div>
-    <details id="tools" open><summary>Practice tools</summary>
-    <div class="ctrls">
-      <div class="ctrl">
-        <div class="lbl"><span>Level</span><span id="bestHere"></span></div>
-        <div class="row">
-          <select id="level" aria-label="Level"><option value="1">1 Beginner: melody only</option><option value="2">2 Easy: melody + simple bass</option><option value="3">3 Medium: fuller</option><option value="4" selected>4 Hard: full arrangement</option></select>
+      <div id="tools">
+      <div class="dpane show" data-dpane="basic">
+        <div class="ctrl" id="handCtrl">
+          <div class="lbl"><span>Hands</span></div>
           <select id="hands" aria-label="Hands"><option value="r">Right hand</option><option value="l">Left hand</option><option value="b">Both hands</option></select>
         </div>
-      </div>
-      <div class="ctrl">
-        <div class="lbl"><span>Speed (same pitch)</span><span>10% to 150%</span></div>
-        <div class="speedrow">
-          <button id="slower" class="icon" aria-label="Slower"><svg class="i"><use href="#i-minus" xlink:href="#i-minus"/></svg></button>
-          <input id="speed" type="range" min="10" max="150" step="5" value="100" aria-label="Speed">
-          <button id="faster" class="icon" aria-label="Faster"><svg class="i"><use href="#i-plus" xlink:href="#i-plus"/></svg></button>
-          <output id="speedOut">100%</output>
+        <div class="ctrl" id="levelCtrl">
+          <div class="lbl"><span>Level</span><span id="bestHere"></span></div>
+          <select id="level" aria-label="Level"><option value="1">Beginner: melody only</option><option value="2">Easy: melody + simple bass</option><option value="3">Medium: fuller</option><option value="4" selected>Hard: full arrangement</option></select>
+          <select id="levelQ" aria-label="Level" style="display:none"><option value="1">Beginner</option><option value="2">Easy</option><option value="3">Medium</option><option value="4">Hard</option></select>
+        </div>
+        <div class="ctrl">
+          <div class="lbl"><span>Speed</span><span>same pitch, 10% to 150%</span></div>
+          <div class="speedrow">
+            <button id="slower" class="icon" aria-label="Slower"><svg class="i"><use href="#i-minus" xlink:href="#i-minus"/></svg></button>
+            <input id="speed" type="range" min="10" max="150" step="5" value="100" aria-label="Speed">
+            <button id="faster" class="icon" aria-label="Faster"><svg class="i"><use href="#i-plus" xlink:href="#i-plus"/></svg></button>
+            <output id="speedOut">100%</output>
+          </div>
+          <span style="display:none"><button id="slowerQ"></button><output id="speedQ"></output><button id="fasterQ"></button></span>
+        </div>
+        <div class="ctrl" id="trCtrl">
+          <div class="lbl"><span>Transpose (optional)</span><span id="trInfo">original key</span></div>
+          <div class="speedrow">
+            <button id="trDown" class="icon" aria-label="Lower by a half step"><svg class="i"><use href="#i-minus" xlink:href="#i-minus"/></svg></button>
+            <output id="trOut" style="flex:1;text-align:center">0</output>
+            <button id="trUp" class="icon" aria-label="Higher by a half step"><svg class="i"><use href="#i-plus" xlink:href="#i-plus"/></svg></button>
+            <button id="trReset" class="small">Reset</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="lbl"><span>Show notes as</span></div>
+          <div class="row"><select id="viewSel" aria-label="How the notes are shown"></select><button id="gtrStyle" class="small" style="display:none"></button></div>
         </div>
       </div>
-      <div class="ctrl">
-        <div class="lbl"><span>Loop a section</span><span id="loopInfo">off</span></div>
-        <div class="row">
-          <button id="loopA" class="small">Start here</button>
-          <button id="loopB" class="small">End here</button>
-          <button id="loopClear" class="small">Clear</button>
-          <label class="small" style="font-size:.85rem"><input type="checkbox" id="loopUp"> +5% each clean pass</label>
-          <label class="small" style="font-size:.85rem"><input type="checkbox" id="setAutoFix"> Auto-loop the parts I miss</label>
+      <div class="dpane" data-dpane="loop">
+        <div class="ctrl">
+          <div class="lbl"><span>Sections</span></div>
+          <div class="chips" id="sections" style="display:none" aria-label="Song sections"></div>
+        </div>
+        <div class="ctrl">
+          <div class="lbl"><span>Loop a part</span><span id="loopInfo">off</span></div>
+          <div class="row">
+            <button id="loopA" class="small">Start here</button>
+            <button id="loopB" class="small">End here</button>
+            <button id="loopClear" class="small">Clear</button>
+          </div>
+          <label class="tog"><input type="checkbox" id="loopUp"> Speed up 5% after each clean pass</label>
+          <label class="tog"><input type="checkbox" id="setAutoFix"> Auto-loop the parts I miss</label>
         </div>
       </div>
-      <div class="ctrl">
-        <div class="lbl"><span>Microphone</span></div>
-        <button id="calOpen" class="small"><svg class="i"><use href="#i-mic" xlink:href="#i-mic"/></svg>Set up the mic for my piano</button>
-      </div>
-      <div class="ctrl">
-        <div class="lbl"><span>My recordings of this song</span></div>
-        <div id="recList"></div>
-      </div>
-      <div class="ctrl">
-        <div class="lbl"><span>Beat</span><span id="beatInfo"></span></div>
-        <div class="row">
-          <button id="metroBtn" class="small"><svg class="i"><use href="#i-metro" xlink:href="#i-metro"/></svg>Metronome</button>
-          <button id="countBtn" class="small on">Count-in</button>
-          <button id="fingerBtn" class="small on">Finger numbers</button>
+      <div class="dpane" data-dpane="extra">
+        <div class="ctrl">
+          <div class="lbl"><span>Backing band</span><span id="bandInfo">from this song’s chords</span></div>
+          <div class="row">
+            <button id="bandBtn2" class="small"><svg class="i"><use href="#i-drum" xlink:href="#i-drum"/></svg>Backing band</button>
+            <label class="hint">Style <select id="bandStyle"><option value="pop">Pop</option><option value="rock">Rock</option><option value="ballad">Ballad</option><option value="waltz">Waltz (3 beats)</option><option value="swing">Swing</option></select></label>
+            <label class="hint">Volume <input type="range" id="bandVol" min="0" max="100" value="60" style="width:110px"></label>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="lbl"><span>Beat and hints</span><span id="beatInfo"></span></div>
+          <div class="row">
+            <button id="metroBtn" class="small"><svg class="i"><use href="#i-metro" xlink:href="#i-metro"/></svg>Metronome</button>
+            <button id="countBtn" class="small on">Count-in</button>
+            <button id="fingerBtn" class="small on">Finger numbers</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="lbl"><span>Record yourself</span></div>
+          <button id="recBtn" class="small" aria-label="Record yourself"><svg class="i"><use href="#i-mic" xlink:href="#i-mic"/></svg>Record</button>
+          <div id="recList"></div>
+        </div>
+        <div class="ctrl">
+          <div class="lbl"><span>This song</span></div>
+          <div class="row">
+            <button id="favBtn" class="small" aria-label="Favorite"><svg class="i"><use href="#i-heart" xlink:href="#i-heart"/></svg>Favorite</button>
+            <button id="plBtn" class="small" aria-label="Add to a playlist"><svg class="i"><use href="#i-list" xlink:href="#i-list"/></svg>Add to playlist</button>
+            <button id="histBtn" class="small"><svg class="i"><use href="#i-chart" xlink:href="#i-chart"/></svg>Score history</button>
+            <button id="calOpen" class="small"><svg class="i"><use href="#i-mic" xlink:href="#i-mic"/></svg>Set up the mic</button>
+          </div>
         </div>
       </div>
-    </div>
-    </details>
-    <p class="credit" id="credit"></p>
+      </div>
+      <p class="credit" id="credit"></p>
     </div>
     <div id="scrim"></div>
+    <div id="result" class="result" style="display:none" role="dialog" aria-label="Your score"></div>
     <div class="stage">
       <div id="msg"></div>
       <div id="bar" title="Tap or drag to jump"><div class="track"></div><div id="loopZone"></div><div id="fill"></div></div>
@@ -553,6 +710,7 @@ body.light #board{background:#2a2c3a}
 
   <!-- ============ Tuner ============ -->
   <section id="tuner" class="view">
+    <div class="subnav" role="tablist"><button class="on" data-goview="tuner">Tuner</button><button data-goview="check">Mic set-up</button></div>
     <div class="panel">
       <div class="row"><b style="flex:1">Tuner</b>
         <select id="tuning" aria-label="Tuning"></select>
@@ -568,6 +726,7 @@ body.light #board{background:#2a2c3a}
 
   <!-- ============ Mic check ============ -->
   <section id="check" class="view">
+    <div class="subnav" role="tablist"><button data-goview="tuner">Tuner</button><button class="on" data-goview="check">Mic set-up</button></div>
     <div class="panel" id="calPanel">
       <b>Set up the mic for my piano</b>
       <p class="hint">Takes about 30 seconds. Put the phone where it will sit while you play (on the music stand is ideal). The app learns your room’s background sound and how soft your quiet notes are, so it hears soft and low notes better.</p>
@@ -576,7 +735,7 @@ body.light #board{background:#2a2c3a}
       <p class="hint" id="calMsg"></p>
     </div>
     <div class="panel">
-      <b>Mic check</b>
+      <b>Mic check and sensitivity</b>
       <p class="hint">Step 1: stay quiet and tap <b>Measure room noise</b>. Step 2: play a few single notes and watch what the app hears.</p>
       <div class="row"><button id="measure"><svg class="i"><use href="#i-gauge" xlink:href="#i-gauge"/></svg>Measure room noise</button></div>
       <div class="meter" id="levelMeter"><div></div><i id="thrMark"></i></div>
@@ -587,9 +746,10 @@ body.light #board{background:#2a2c3a}
     </div>
   </section>
 
-  <!-- ============ Me: progress, settings, backup, credits ============ -->
+  <!-- ============ Me: progress, goal, settings ============ -->
   <section id="me" class="view">
     <div class="panel"><b>Progress</b><div id="stats" style="margin-top:8px"></div></div>
+    <div class="panel"><b>Score history</b><p class="hint">Your last runs on each song, newest on the right. Tap a song to see every run.</p><div id="histList"></div></div>
     <div class="panel" id="goalPanel">
       <b>Daily practice goal</b>
       <p class="hint">Pick how many minutes you want to practise each day. Only time spent playing counts. There is no streak: a missed day never resets anything.</p>
@@ -597,45 +757,42 @@ body.light #board{background:#2a2c3a}
       <div class="week" id="goalWeek"></div>
       <p class="hint" id="goalSum"></p>
     </div>
-    <div class="panel">
-      <b>Sound and listening settings</b>
-      <p class="hint"><label><input type="checkbox" id="setOctave"> Forgiving octave: also accept the same note one octave up or down (off is stricter and more accurate)</label></p>
+    <h2 class="sech">Settings</h2>
+    <div class="setlist">
+      <details class="set"><summary><svg class="i"><use href="#i-ear" xlink:href="#i-ear"/></svg>Listening and sound</summary>
+        <p class="hint"><button id="calOpen2" class="small"><svg class="i"><use href="#i-mic" xlink:href="#i-mic"/></svg>Set up the mic for my piano</button></p>
+        <p class="hint"><label><input type="checkbox" id="setOctave"> Forgiving octave: also accept the same note one octave up or down (off is stricter and more accurate)</label></p>
       <p class="hint"><label><input type="checkbox" id="setAny"> Chords: any one correct note counts (off: all notes of a chord or two-hand group are needed)</label></p>
       <p class="hint">How chords are heard: the mic checks that every note name of the chord is sounding. Telling octaves apart inside a chord isn't reliable with a phone mic, so chords are checked by note name. Single notes are checked by exact pitch and octave, within half a semitone (50 cents).</p>
       <p class="hint"><label><input type="checkbox" id="setNames" checked> Show note names on keys</label></p>
       <p class="hint"><label><input type="checkbox" id="setGrand" checked> Grand piano sound (real recordings of a concert grand). Turn off for the simple built-in tone.</label></p>
       <p class="hint"><label><input type="checkbox" id="setRealGuitar" checked> Real acoustic guitar sound (recorded guitar, also used by the tuner). Turn off for the simple built-in pluck.</label></p>
-    </div>
-    <div class="panel">
-      <b>Look</b>
-      <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
+      </details>
+      <details class="set"><summary><svg class="i"><use href="#i-sun" xlink:href="#i-sun"/></svg>Look</summary>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
         <label class="hint">Theme <select id="setTheme" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match my device</option></select></label>
         <label class="hint">Key size <select id="setKeys" aria-label="Key size"><option value="1">Normal</option><option value="1.35">Big</option><option value="1.7">Extra big</option></select></label>
       </div>
-    </div>
-    <div class="panel">
-      <b>Offline</b>
-      <p class="hint" id="offInfo">Works offline once it is opened from its web address (like your GitHub Pages link).</p>
+      </details>
+      <details class="set"><summary><svg class="i"><use href="#i-download" xlink:href="#i-download"/></svg>Offline and backup</summary>
+        <p class="hint" id="offInfo">Works offline once it is opened from its web address (like your GitHub Pages link).</p>
       <button id="offAll"><svg class="i"><use href="#i-download" xlink:href="#i-download"/></svg>Save all library songs for offline use</button>
       <p class="hint" id="offMsg"></p>
-    </div>
-    <div class="panel">
-      <b>Backup</b>
-      <p class="hint">Saves your progress, stars, favorites and imported songs to one file. Keep it somewhere safe (Files, Drive, email to yourself).</p>
+        <p class="hint">Saves your progress, stars, favorites and imported songs to one file. Keep it somewhere safe (Files, Drive, email to yourself).</p>
       <div class="row">
         <button id="exportBtn"><svg class="i"><use href="#i-download" xlink:href="#i-download"/></svg>Save backup file</button>
         <button id="importBtn"><svg class="i"><use href="#i-upload" xlink:href="#i-upload"/></svg>Load backup file</button>
         <input type="file" id="importFile" accept=".json,application/json" style="display:none">
       </div>
       <p class="hint" id="backupMsg"></p>
-    </div>
-    <div class="panel">
-      <b>Credits and licences</b>
-      <p class="hint">Every library song comes from the Mutopia Project (mutopiaproject.org), whose note files are public domain or under Creative Commons licences that allow free use. Each song below shows its licence and the person who typeset it. Some songs are from OpenScore Lieder (CC0, public domain).</p>
+      </details>
+      <details class="set"><summary><svg class="i"><use href="#i-info" xlink:href="#i-info"/></svg>Credits and licences</summary>
+        <p class="hint">Every library song comes from the Mutopia Project (mutopiaproject.org), whose note files are public domain or under Creative Commons licences that allow free use. Each song below shows its licence and the person who typeset it. Some songs are from OpenScore Lieder (CC0, public domain).</p>
       <p class="hint">Grand piano sound: Salamander Grand Piano V3 by Alexander Holm, a recorded Yamaha C5 grand, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0). The recordings were shortened and made mono to keep the app small.</p>
       <p class="hint">Acoustic guitar sound (songs and tuner): recordings from the University of Iowa Electronic Music Studios (theremin.music.uiowa.edu, free to use without restriction), as packaged in tonejs-instruments by Nicholaus Brosowsky (samples CC BY 3.0, creativecommons.org/licenses/by/3.0). Shortened and made mono.</p>
       <button id="showCredits"><svg class="i"><use href="#i-info" xlink:href="#i-info"/></svg>Show all credits</button>
       <div class="credits" id="credits"></div>
+      </details>
     </div>
   </section>
 </main>
@@ -1384,7 +1541,7 @@ function makeMeta(title,notes,x={}){const m={title,added:x.added||Date.now(),lev
   for(const k of ['composer','info','file','guessed','key'])if(x[k])m[k]=x[k];return m;}
 const META_KEYS=['id','title','composer','info','file','added','level','count','dur','fp','guessed','key'];
 const metaOf=s=>{const m={};for(const k of META_KEYS)if(s[k]!=null&&s[k]!=='')m[k]=s[k];return m;};
-const mineObj=s=>({...s,level:s.level||'Easy',genre:'My songs',key:'my:'+s.title,mine:true,pop:0});
+let mineObj=s=>({...s,level:s.level||'Easy',genre:'My songs',key:'my:'+s.title,mine:true,pop:0});
 const yieldUI=()=>new Promise(r=>setTimeout(r,0));
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('took too long')),ms))]);}
 
@@ -1978,6 +2135,7 @@ function listen(now){
     if(view!=='player')return;}
   if(f){const cents=Math.round((exact-m)*100);const own=isAppSound(m,now);showHeard(m,cents,own);
     if(view==='tuner'){tunerShow(f,exact);return;}
+    if(view==='train'){earMic(m,now);return;}
     if(view==='check'){$('checkNote').textContent=nameOf(m)+' · '+Math.round(f)+' Hz'+(own?' (app)':'');return;}}
   else if(view!=='player')return;
   if(view!=='player'||!S.song||S.mode==='listen')return;
@@ -3276,7 +3434,401 @@ async function runCal(){
 $('calBtn').onclick=runCal;
 $('calReset').onclick=()=>{delete SET.cal;saveSet();if(mic)mic.np=null;calShow('Back to the standard settings.','');};
 $('calOpen').onclick=()=>{drawer(false);showView('check');};
-window.__app={get mic(){return mic},startMic,noteCheck,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
+/* ================= music.12 ================= */
+
+/* ---------- Genre guess for uploaded songs (a best guess you can change) ---------- */
+const UP_GENRES=['Christmas','Video game music','Movie and TV','Classical','Ragtime and jazz','Folk and hymns','Kids','Pop and rock'];
+const GENRE_RULES=[
+  ['Christmas',/\b(christmas|xmas|noel|nowell|carol|jingle|santa|rudolph|reindeer|sleigh|snowman|frosty|silent night|holy night|deck the|mistletoe|holly|nutcracker|sugar plum|winter wonderland|let it snow|feliz navidad|o come all|hark the|joy to the world|away in a manger|first noel|good king|little drummer|we wish you|bethlehem|wenceslas|auld lang|silver bells|white christmas|ave maria)\b/],
+  ['Video game music',/\b(mario|zelda|link|hyrule|sonic|pokemon|pikachu|kirby|metroid|samus|castlevania|mega ?man|final fantasy|chrono|kingdom hearts|undertale|deltarune|minecraft|tetris|pac ?man|donkey kong|yoshi|smash|halo|portal|skyrim|elder scrolls|street fighter|tekken|animal crossing|splatoon|earthbound|mother|fire emblem|xenoblade|persona|touhou|celeste|terraria|stardew|overworld|underworld|boss|stage \d|level \d|zone|world \d|ost|game|nintendo|sega|snes|nes|gameboy|n64|playstation|xbox|toby fox|koji kondo|nobuo|uematsu|yoko shimomura|kondo)\b/],
+  ['Movie and TV',/\b(theme from|main theme|soundtrack|motion picture|movie|film|tv|television|series|anime|opening|ending|star wars|jedi|harry potter|hedwigs?|hogwarts|pirates of|caribbean|jurassic|lion king|frozen|disney|pixar|moana|encanto|aladdin|little mermaid|beauty and the beast|toy story|up\b|interstellar|inception|godfather|titanic|james bond|007|mission impossible|indiana jones|back to the future|lord of the rings|hobbit|game of thrones|stranger things|simpsons|friends|office|naruto|attack on titan|ghibli|totoro|spirited away|howl|john williams|hans zimmer|joe hisaishi|ennio morricone|danny elfman|howard shore)\b/],
+  ['Ragtime and jazz',/\b(rag|ragtime|blues|swing|jazz|boogie|woogie|bossa|samba|tango|stride|bebop|joplin|gershwin|ellington|fats waller|scott joplin|jelly roll|cakewalk|charleston|maple leaf|entertainer|take five|autumn leaves|fly me to the moon|misty|summertime|satin doll|blue moon)\b/],
+  ['Classical',/\b(bach|mozart|beethoven|chopin|debussy|satie|liszt|schubert|schumann|brahms|tchaikovsky|vivaldi|handel|haydn|grieg|rachmaninoff|rachmaninov|mendelssohn|pachelbel|clementi|czerny|burgmuller|burgmueller|scarlatti|ravel|dvorak|elgar|mussorgsky|rimsky|saint saens|faure|offenbach|strauss|verdi|puccini|rossini|wagner|bizet|albeniz|granados|sibelius|prokofiev|shostakovich|stravinsky|telemann|purcell|couperin|rameau|kuhlau|diabelli|gurlitt|kabalevsky|sonata|sonatina|prelude|etude|nocturne|waltz|valse|minuet|menuet|mazurka|polonaise|concerto|symphony|fugue|invention|toccata|impromptu|ballade|scherzo|rondo|gymnopedie|gnossienne|clair de lune|fur elise|moonlight|canon in d|bwv|op \d|opus|k \d{2,3}|hob)\b/],
+  ['Kids',/\b(twinkle|abc|alphabet|nursery|lullaby|baby|mary had|old macdonald|wheels on the bus|itsy|row row|london bridge|hot cross|happy birthday|frere jacques|brother john|bingo|humpty|hickory|baa baa|pop goes|kids|children)\b/],
+  ['Folk and hymns',/\b(hymn|amazing grace|psalm|gospel|spiritual|traditional|trad|folk|irish|scottish|celtic|welsh|english|ballad|shenandoah|greensleeves|danny boy|scarborough|house of the rising|saints|swing low|kumbaya|old rugged|how great|be thou|holy holy|abide|doxology|shanty|jig|reel|hornpipe|waltzing matilda|yankee doodle|camptown|oh susanna|home on the range|red river)\b/]
+];
+function guessGenre(s){
+  const t=normText([s.title,s.composer,s.info,s.file].filter(Boolean).join(' '));
+  for(const [g,re] of GENRE_RULES)if(re.test(t))return g;
+  /* no word clues: very busy pieces tend to be classical, steady medium ones pop */
+  const rate=s.count&&s.dur?s.count/s.dur:0;
+  if(rate>9)return 'Classical';
+  return 'Pop and rock';
+}
+const _mineObj0=mineObj;
+mineObj=s=>{const o=_mineObj0(s);o.genre=s.genre||guessGenre(s);o.genreSet=!!s.genre;return o;};
+META_KEYS.push('genre');
+
+/* ---------- Library tabs: Songs · Courses · My uploads · Chord charts ---------- */
+let homeTab=store.get('homeTab','songs');
+function homeTabs(t){
+  if(t)homeTab=t;if(homeTab==='chords'&&S.inst!=='guitar')homeTab='songs';store.set('homeTab',homeTab);
+  document.querySelectorAll('#homeTabs [data-ht]').forEach(b=>b.classList.toggle('on',b.dataset.ht===homeTab));
+  document.querySelectorAll('#home .hpane').forEach(p=>p.classList.toggle('show',p.dataset.pane===homeTab));
+  $('htChords').style.display=S.inst==='guitar'?'':'none';
+  if(homeTab==='uploads'){$('manage').open=$('manage').open||MINE.length<400;renderMyList();}
+  if(homeTab==='chords'){const d=$('chordLib');if(d&&!d._done){d.open=false;requestAnimationFrame(()=>{d.open=true;});}}
+}
+document.querySelectorAll('#homeTabs [data-ht]').forEach(b=>b.onclick=()=>homeTabs(b.dataset.ht));
+const _home0=home;
+home=function(){_home0();homeTabs();$('courseCount').textContent=$('courseCount').textContent.replace(/[()]/g,'').replace(' of ','/').replace(' done','');$('myCount').textContent=MINE.length?String(MINE.length):'';};
+const _renderMyList0=renderMyList;
+renderMyList=function(more){_renderMyList0(more);$('myCount').textContent=MINE.length?String(MINE.length):'';
+  /* a genre picker on every upload */
+  const rows=[...$('myList').querySelectorAll('.myrow')];if(!rows.length)return;
+  const q=$('mySearch').value.trim().toLowerCase();const list=q?searchSongs(MINE,q):MINE.slice().sort(byTitle);
+  rows.forEach((r,i)=>{const s=list[i];if(!s||r.querySelector('.genreSel'))return;
+    const sel=document.createElement('select');sel.className='genreSel';sel.setAttribute('aria-label','Genre for '+s.title);
+    sel.innerHTML=UP_GENRES.map(g=>'<option'+(g===s.genre?' selected':'')+'>'+g+'</option>').join('');
+    if(!s.genreSet){sel.title='Best guess. Change it if it is wrong.';}
+    sel.onchange=async()=>{s.genre=sel.value;s.genreSet=true;s._st=null;const m=metaOf(s);m.genre=s.genre;await idb.putMeta(m);toast('“'+s.title+'” is now in '+s.genre);};
+    const play=r.querySelector('button');r.insertBefore(sel,play);});
+};
+$('regenre').onclick=async()=>{let n=0;const ch=[];for(const s of MINE){if(s.genreSet)continue;const g=guessGenre(s);if(g!==s.genre){s.genre=g;n++;}}
+  toast(n?n+' genres updated':'All genres already match the best guess');renderMyList();songList();};
+
+/* uploads also appear on the genre shelves */
+const _songList0=songList;
+songList=function(){_songList0();};
+
+/* ---------- Tools: Tuner and Mic set-up share one place ---------- */
+document.querySelectorAll('[data-goview]').forEach(b=>b.onclick=()=>showView(b.dataset.goview));
+const _showView0=showView;
+showView=function(v){const was=currentView;_showView0(v);if(was!==v&&v!=='player')window.scrollTo(0,0);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v||(v==='player'&&b.dataset.view==='home')||(v==='check'&&b.dataset.view==='tuner')));
+  if(v==='train')trainInit();
+  if(v!=='player'){bandStop();hideResult();}
+  if(v==='me')renderHist();
+};
+$('calOpen2').onclick=()=>{showView('check');};
+
+/* ---------- Player: hands bar, drawer tabs, transpose ---------- */
+function handUi(){
+  const show=$('hands').style.display!=='none'&&$('hands').parentElement.style.display!=='none';
+  $('handSeg').style.display=show?'':'none';$('handCtrl').style.display=show?'':'none';
+  document.querySelectorAll('#handSeg [data-hand]').forEach(b=>b.classList.toggle('on',b.dataset.hand===$('hands').value));
+}
+document.querySelectorAll('#handSeg [data-hand]').forEach(b=>b.onclick=()=>{audio();$('hands').value=b.dataset.hand;$('hands').onchange();handUi();
+  toast({l:'Left hand only',r:'Right hand only',b:'Both hands'}[b.dataset.hand]);});
+const _handsCh0=$('hands').onchange;$('hands').onchange=()=>{_handsCh0();handUi();};
+function dTab(t){document.querySelectorAll('#dTabs [data-dt]').forEach(b=>b.classList.toggle('on',b.dataset.dt===t));document.querySelectorAll('#drawer .dpane').forEach(p=>p.classList.toggle('show',p.dataset.dpane===t));}
+document.querySelectorAll('#dTabs [data-dt]').forEach(b=>b.onclick=()=>dTab(b.dataset.dt));
+/* the loop buttons elsewhere ("open Practice tools") land on the Loop tab */
+const _drawer0=drawer;drawer=function(open,tab){_drawer0(open);if(tab)dTab(tab);};
+
+S.tr=0;
+function trUi(){
+  const ok=S.song&&!S.song.chords&&!S.song.sight;$('trCtrl').style.display=ok?'':'none';
+  $('trOut').textContent=(S.tr>0?'+':'')+S.tr;
+  let k='';if(ok&&S.song.notes&&S.song.notes.length){const key=songKey(S.song.notes);if(key&&key.name!=null)k=key.name;}
+  $('trInfo').textContent=S.tr?Math.abs(S.tr)+' half step'+(Math.abs(S.tr)===1?'':'s')+(S.tr>0?' higher':' lower'):'original key';
+}
+function setTr(v){S.tr=Math.max(-12,Math.min(12,v));if(S.song&&S.song.key){const p=store.get('songPrefs',{});p[S.song.key]=Object.assign(p[S.song.key]||{},{tr:S.tr});store.set('songPrefs',p);}trUi();restart();}
+$('trUp').onclick=()=>{audio();setTr(S.tr+1);};$('trDown').onclick=()=>{audio();setTr(S.tr-1);};$('trReset').onclick=()=>setTr(0);
+const _savePrefs0=savePrefs;savePrefs=function(){_savePrefs0();if(S.song&&S.song.key){const p=store.get('songPrefs',{});if(p[S.song.key])p[S.song.key].tr=S.tr;store.set('songPrefs',p);}};
+const _prepare0=prepare;
+prepare=function(){
+  const tr=(S.song&&!S.song.chords&&!S.song.sight)?S.tr:0;
+  if(!tr){_prepare0();return;}
+  const orig=S.song.notes;S.song.notes=orig.map(n=>({...n,m:Math.max(21,Math.min(108,n.m+tr))}));
+  try{_prepare0();}finally{S.song.notes=orig;}
+};
+const _load0=load;
+load=function(songObj,lesson){
+  const p=(songObj&&songObj.key&&store.get('songPrefs',{})[songObj.key])||{};S.tr=lesson?0:(p.tr||0);
+  hideResult();bandStop();
+  _load0(songObj,lesson);handUi();trUi();bandUi();
+  if(innerWidth<700)$('tools').open=false;
+};
+const _viewMode0=viewMode;viewMode=function(){return S.song&&S.song.sight?'sheet':_viewMode0();};
+
+/* ---------- Score summary and history ---------- */
+function histKey(){return (S.song.key||S.song.title)+'|'+S.inst;}
+function addHist(pct){
+  if(!S.song||S.song.sight)return;
+  const h=store.get('hist',{}),k=histKey();const e=h[k]||{title:S.song.title,runs:[]};e.title=S.song.title;
+  e.runs.push({t:Date.now(),p:pct,m:S.mode});if(e.runs.length>40)e.runs=e.runs.slice(-40);h[k]=e;
+  const keys=Object.keys(h);if(keys.length>400){keys.sort((a,b)=>h[a].runs[h[a].runs.length-1].t-h[b].runs[h[b].runs.length-1].t);keys.slice(0,keys.length-400).forEach(x=>delete h[x]);}
+  store.set('hist',h);
+}
+function spark(runs,W=320,H=70,mini){
+  if(!runs||!runs.length)return '';
+  const n=runs.length,pad=mini?3:14,x=i=>n<2?W/2:pad+(W-2*pad)*i/(n-1),y=p=>H-(mini?3:12)-(H-(mini?6:20))*p/100;
+  const pts=runs.map((r,i)=>x(i).toFixed(1)+','+y(r.p).toFixed(1)).join(' ');
+  let s='<svg class="'+(mini?'mini':'spark')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">';
+  if(!mini){for(const g of [50,100]){s+='<line class="gl" x1="'+pad+'" x2="'+(W-pad)+'" y1="'+y(g)+'" y2="'+y(g)+'"/>';}}
+  if(n>1)s+='<polygon class="ar" points="'+x(0)+','+y(0)+' '+pts+' '+x(n-1)+','+y(0)+'"/><polyline class="ln" points="'+pts+'"/>';
+  runs.forEach((r,i)=>{if(!mini||i===n-1)s+='<circle class="dt" cx="'+x(i)+'" cy="'+y(r.p)+'" r="'+(mini?2.5:3.2)+'"/>';});
+  return s+'</svg>';
+}
+function renderHist(){
+  const box=$('histList');if(!box)return;const h=store.get('hist',{});
+  const list=Object.entries(h).sort((a,b)=>b[1].runs[b[1].runs.length-1].t-a[1].runs[a[1].runs.length-1].t).slice(0,30);
+  if(!list.length){box.innerHTML='<p class="hint">Finish a song in Wait mode or Play in time and your scores show up here.</p>';return;}
+  box.innerHTML='';
+  for(const [k,e] of list){const r=document.createElement('div');r.className='hrow';const last=e.runs[e.runs.length-1],best=Math.max(...e.runs.map(x=>x.p));
+    r.innerHTML='<div class="ht"><b></b><small>'+e.runs.length+' run'+(e.runs.length===1?'':'s')+' · best '+best+'% · '+(k.endsWith('|guitar')?'guitar':'piano')+'</small></div>'+spark(e.runs,110,32,true)+'<span class="hp">'+last.p+'%</span>';
+    r.querySelector('b').textContent=e.title;r.onclick=()=>histModal(e);box.append(r);}
+}
+function fmtDay(t){const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'});}
+function histModal(e){
+  const box=$('result');const runs=e.runs;const best=Math.max(...runs.map(x=>x.p)),first=runs[0].p,last=runs[runs.length-1].p;
+  box.innerHTML='<div class="rcard"><div class="rtop"><div style="flex:1"><b style="font-size:1.1rem" class="rt"></b><div class="hint" style="margin:2px 0 0">'+runs.length+' runs since '+fmtDay(runs[0].t)+'</div></div><button class="icon ghost" data-close aria-label="Close">'+ICON('x')+'</button></div>'+
+    spark(runs)+'<div class="rgrid"><div><b>'+last+'%</b><small>last run</small></div><div><b>'+best+'%</b><small>best</small></div><div><b>'+(last-first>=0?'+':'')+(last-first)+'</b><small>since your first run</small></div><div><b>'+Math.round(runs.reduce((a,r)=>a+r.p,0)/runs.length)+'%</b><small>average</small></div></div></div>';
+  box.querySelector('.rt').textContent=e.title;box.style.display='flex';
+  box.querySelector('[data-close]').onclick=hideResult;box.onclick=ev=>{if(ev.target===box)hideResult();};
+}
+$('histBtn').onclick=()=>{if(!S.song)return;const e=store.get('hist',{})[histKey()];drawer(false);if(!e){toast('No finished runs of this song yet.');return;}histModal(e);};
+function hideResult(){const r=$('result');if(r){r.style.display='none';r.innerHTML='';}clearInterval(hideResult.t);}
+
+/* timing: how early or late each hit was (Play in time) */
+const _heard0=heard;
+heard=function(m,src){
+  const before=S.hit;_heard0(m,src);
+  if(S.mode==='play'&&S.hit>before&&S.song&&!S.song.chords){
+    const lat=src==='mic'?.12*speed():0;let best=null;for(const n of S.notes)if(n.state===1&&!n._tm&&(n.m===m||Math.abs(n.m-m)===12)&&(best==null||Math.abs(n.t-(S.time-lat))<Math.abs(best.t-(S.time-lat))))best=n;
+    if(best){best._tm=1;(S.tim=S.tim||[]).push((S.time-lat-best.t)/speed());}
+  }
+};
+const _restart0=restart;restart=function(){hideResult();S.tim=[];_restart0();if(S.mode==='practice')bandStop();};
+
+function showResult(pct,stars){
+  const box=$('result');if(!box||!S.song)return;
+  const prevRuns=((store.get('hist',{})[histKey()]||{}).runs||[]).slice();
+  addHist(pct);
+  const runs=((store.get('hist',{})[histKey()]||{}).runs||[]);
+  const secs=Math.max(1,(performance.now()-(S.startedAt||performance.now()))/1000);
+  const tim=S.tim||[];let timing='',onTime='';
+  if(S.mode==='play'&&tim.length){const avg=tim.reduce((a,b)=>a+b,0)/tim.length,ok=tim.filter(x=>Math.abs(x)<.12).length;
+    onTime=Math.round(100*ok/tim.length)+'%';timing=Math.abs(avg)<.03?'Right on the beat':Math.round(Math.abs(avg)*1000)+' ms '+(avg<0?'early':'late')+' on average';}
+  const prevBest=prevRuns.length?Math.max(...prevRuns.map(r=>r.p)):null;
+  const head=pct>=90?'Excellent!':pct>=70?'Nice work!':pct>=40?'Getting there':'Keep going';
+  const tip=pct>=90?(SET.speed<100?'Try it a little faster next time.':'Ready for the next level or song.'):pct>=70?'A few more runs and it will be solid.':'Slow the speed down in Practice tools and try again.';
+  const cells=[[S.hit+' / '+S.total,'notes hit'],[String(S.wrong),'wrong notes'],
+    S.mode==='play'?[onTime||'–','on time (within 0.12 s)']:[Math.floor(secs/60)+':'+String(Math.round(secs%60)).padStart(2,'0'),'time taken'],
+    [prevBest==null?'First run':(pct>prevBest?'New best!':'Best '+prevBest+'%'),prevBest==null?'of this song':pct>prevBest?'up from '+prevBest+'%':'so far']];
+  const sec=S.mode!=='listen'&&S.loopA==null?hardestPart():null;
+  box.innerHTML='<div class="rcard"><div class="rtop"><span class="rpct">'+pct+'%</span><div style="flex:1">'+starsHtml(stars)+'<div style="font-weight:750;margin-top:2px">'+head+'</div></div><button class="icon ghost" data-close aria-label="Close">'+ICON('x')+'</button></div>'+
+    '<div class="rgrid">'+cells.map(c=>'<div><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></div>').join('')+'</div>'+
+    (timing?'<p class="hint" style="margin:0 0 6px"><b>Timing:</b> '+timing+'.</p>':'')+
+    (runs.length>1?'<div class="hint" style="margin:0">Your runs on this song</div>'+spark(runs):'')+
+    '<p class="hint" style="margin:6px 0 0">'+tip+(sec?' Most mistakes were in <b>'+esc(sec.name)+'</b>.':'')+'</p>'+
+    '<div class="rbtns"></div></div>';
+  const btns=box.querySelector('.rbtns');
+  const B=(html,cls,fn)=>{const b=document.createElement('button');b.className='small '+(cls||'');b.innerHTML=html;b.onclick=fn;btns.append(b);return b;};
+  if(sec)B(ICON('loop')+'Loop the hard part','',()=>{hideResult();startFix(sec);});
+  B(ICON('restart')+'Try again','',()=>{hideResult();restart();});
+  if(S.song.sight)B(ICON('play')+'New tune','primary',()=>{hideResult();sightGo();});
+  else if(S.lesson){const nx=nextLessonAfter(S.song);if(nx)B(ICON('play')+'Next: '+esc(nx.title),'primary',()=>{hideResult();openLesson(nx);});}
+  else if(S.queue&&S.queue.i<S.queue.keys.length-1)B(ICON('play')+'Next song','primary',()=>{hideResult();queueGo(1);});
+  else B('Done','primary',hideResult);
+  box.querySelector('[data-close]').onclick=hideResult;box.onclick=ev=>{if(ev.target===box)hideResult();};
+  box.style.display='flex';
+  clearTimeout(fixTimer);
+}
+const _finish0=finish;
+finish=function(){
+  if(S.done)return;const mode=S.mode;
+  _finish0();
+  bandStop();
+  if(mode==='listen'){say('That\'s the song. Now try <b>Wait mode</b>.');return;}
+  const pct=S.total?Math.max(0,Math.round(100*S.hit/(S.total+(mode==='practice'?S.wrong:Math.max(0,S.wrong-S.total*.2))))):0;
+  const stars=pct>=90?3:pct>=70?2:pct>=40?1:0;
+  if(S.song.sight){const st=store.get('srStats',{n:0,sum:0});st.n++;st.sum+=pct;store.set('srStats',st);}
+  /* the queue moves on by itself only when the card is closed */
+  showResult(pct,stars);
+};
+const _startFix0=startFix;startFix=function(sec){hideResult();return _startFix0(sec);};
+
+/* ---------- Sight-reading: a fresh short tune at your level ---------- */
+let srRand=Date.now()%2147483647;
+const rnd=()=>{srRand=(srRand*48271)%2147483647;return srRand/2147483647;};
+const pickR=a=>a[Math.floor(rnd()*a.length)];
+function sightTune(level,len){
+  const KEYS=level>=3?[['C',0],['G',7],['F',5],['D',2],['B♭',10]]:[['C',0]];
+  const [kn,k]=pickR(KEYS);
+  const scale=[0,2,4,5,7,9,11];
+  const pool=[];
+  const lo=level===1?60:level===2?60:55,hi=level===1?67:level===2?72:76;
+  for(let m=lo-12;m<=hi+12;m++)if(scale.includes(((m-k)%12+12)%12)&&m>=lo&&m<=hi)pool.push(m);
+  const beat=.8,notes=[];let t=0,cur=pool.indexOf(level===1?60:pool.find(m=>((m-k)%12+12)%12===0&&m>=60)||pool[0]);if(cur<0)cur=0;
+  const maxStep=level===1?1:level===2?3:level===3?4:5;
+  const durs=level===1?[1]:level===2?[1,1,1,2]:[.5,.5,1,1,1,2];
+  for(let i=0;i<len;i++){
+    if(i){let st=Math.round((rnd()*2-1)*maxStep);if(level===1&&st===0)st=rnd()<.5?1:-1;cur=Math.max(0,Math.min(pool.length-1,cur+st));}
+    let d=i===len-1?2:pickR(durs);if(d===.5&&i<len-1){notes.push({m:pool[cur],t,d:.5*beat*.95,h:'r'});t+=.5*beat;cur=Math.max(0,Math.min(pool.length-1,cur+(rnd()<.5?1:-1)));notes.push({m:pool[cur],t,d:.5*beat*.95,h:'r'});t+=.5*beat;i++;continue;}
+    notes.push({m:pool[cur],t,d:d*beat*.95,h:'r'});t+=d*beat;
+  }
+  /* last note: land on the home note */
+  const home=pool.reduce((a,m)=>((m-k)%12+12)%12===0&&Math.abs(m-notes[notes.length-1].m)<Math.abs(a-notes[notes.length-1].m)?m:a,pool[0]);notes[notes.length-1].m=home;
+  if(level>=4){const bars=Math.ceil(t/(4*beat));const roots=[0,5,7,0,9,5,7,0];for(let b=0;b<bars;b++){const r=48+((k+roots[b%roots.length])%12);notes.push({m:r,t:b*4*beat,d:Math.min(4*beat,t-b*4*beat)*.95,h:'l'});}notes.sort((a,b)=>a.t-b.t);}
+  return {kn,notes,beat};
+}
+let srCount=store.get('srCount',0);
+function sightGo(){
+  audio();const level=+$('srLevel').value,len=+$('srLen').value;SET.srLevel=level;SET.srLen=len;saveSet();
+  const {kn,notes,beat}=sightTune(level,len);srCount++;store.set('srCount',srCount);
+  const song={title:'Sight-reading #'+srCount+' · '+kn+' major',level:'Lesson',beat,notes,sight:true,tip:'Read it from the sheet music and play it straight through. Don’t worry about mistakes.'};
+  S.mode='practice';load(song,'sight');
+  if(level>=4&&$('hands').value!=='b'){$('hands').value='b';$('hands').onchange();}
+  if(!mic&&SET.micWanted)startMic();
+}
+$('srGo').onclick=sightGo;
+
+/* ---------- Ear training: hear it, then play it back ---------- */
+const ET={cur:null,tries:0,got:[],right:0,total:0,ans:false};
+function trainInit(){
+  if(SET.srLevel)$('srLevel').value=SET.srLevel;if(SET.srLen)$('srLen').value=SET.srLen;
+  const st=store.get('srStats',{n:0,sum:0});$('srStats').textContent=st.n?'You have read '+st.n+' tune'+(st.n===1?'':'s')+', average score '+Math.round(st.sum/st.n)+'%.':'';
+  if(SET.etKind)$('etKind').value=SET.etKind;if(SET.etRange)$('etRange').value=SET.etRange;
+  etKeys();ensureSound(S.inst==='guitar'?'guitar':'piano');
+}
+document.querySelectorAll('#trainTabs [data-tt]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#trainTabs [data-tt]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#train .tpane').forEach(p=>p.classList.toggle('show',p.dataset.tpane===b.dataset.tt));});
+function etPool(){const r=+$('etRange').value;const out=[];
+  if(r===5)return [60,62,64,65,67];if(r===8)return [60,62,64,65,67,69,71,72];
+  for(let m=60;m<60+r;m++)out.push(m);return out;}
+function etKeys(){const box=$('etKeys');box.innerHTML='';
+  for(const m of etPool()){const b=document.createElement('button');b.className=isBlack(m)?'blk':'';b.innerHTML='<b>'+nameOf(m).replace(/\d/,'')+'</b><small>'+Math.floor(m/12-1)+'</small>';b.dataset.m=m;
+    b.onpointerdown=e=>{e.preventDefault();audio();noteOn(m,{dur:.9,vol:.25});etInput(m,'tap',b);};box.append(b);}}
+function etNew(){
+  audio();const kind=$('etKind').value,pool=etPool();SET.etKind=kind;SET.etRange=$('etRange').value;saveSet();
+  let notes,chord=false;
+  if(kind==='note')notes=[pickR(pool)];
+  else if(kind==='int'){const a=pickR(pool);let b;do b=pickR(pool);while(b===a);notes=[a,b];}
+  else if(kind==='tune'){notes=[pickR(pool)];while(notes.length<3){const nx=pickR(pool);if(Math.abs(nx-notes[notes.length-1])<=7)notes.push(nx);}}
+  else{chord=true;const roots=pool.filter(m=>m<=pool[pool.length-1]-7);const r=pickR(roots.length?roots:[60]);const q=pickR([[0,4,7],[0,3,7]]);notes=q.map(x=>r+x);}
+  ET.cur={notes,chord,kind};ET.tries=0;ET.got=[];ET.ans=false;ET.total++;
+  $('etMsg').innerHTML='Listen…';etPlay();
+  setTimeout(()=>{if(ET.cur&&!ET.ans)$('etMsg').innerHTML=chord?'Play the chord you heard (all 3 notes).':notes.length>1?'Play the '+notes.length+' notes in order.':'Play the note you heard.';},notes.length*700+300);
+  document.querySelectorAll('#etKeys button').forEach(b=>b.classList.remove('good','bad'));etScore();
+}
+function etPlay(){if(!ET.cur)return;audio();const n=ET.cur.notes;if(ET.cur.chord)n.forEach(m=>noteOn(m,{dur:1.6,vol:.2}));else n.forEach((m,i)=>noteOn(m,{delay:i*.7,dur:.65,vol:.25}));}
+function etScore(){$('etScore').textContent=ET.total?'Right on the first try: '+ET.right+' of '+(ET.total-(ET.cur&&!ET.ans&&ET.tries===0?1:0)):'';}
+function etInput(m,src,btn){
+  const c=ET.cur;if(!c||ET.ans)return;
+  const same=(a,b)=>src==='mic'?((a-b)%12+12)%12===0:a===b;
+  if(c.chord){if(!ET.got.some(x=>same(x,m)))ET.got.push(m);
+    const ok=c.notes.every(x=>ET.got.some(g=>same(g,x)));const bad=ET.got.find(g=>!c.notes.some(x=>same(g,x)));
+    if(btn)btn.classList.add(c.notes.some(x=>same(m,x))?'good':'bad');
+    if(bad!=null){etWrong();return;}
+    if(ok)etRight();else $('etMsg').innerHTML=ICON('check')+' '+nameOf(m)+', keep going ('+ET.got.length+' of 3)';return;}
+  const want=c.notes[ET.got.length];
+  if(same(m,want)){ET.got.push(m);if(btn)btn.classList.add('good');if(ET.got.length===c.notes.length)etRight();else $('etMsg').innerHTML=ICON('check')+' '+nameOf(want)+', next note…';}
+  else{if(btn)btn.classList.add('bad');etWrong();}
+}
+function etRight(){ET.ans=true;if(ET.tries===0)ET.right++;$('etMsg').innerHTML='<span style="color:var(--ok)">'+ICON('check')+' Correct: '+ET.cur.notes.map(nameOf).join(' ')+(ET.cur.chord?' ('+(ET.cur.notes[1]-ET.cur.notes[0]===4?'major':'minor')+' chord)':'')+'</span>';etScore();setTimeout(()=>{if(ET.ans&&currentView==='train')etNew();},1800);}
+function etWrong(){ET.tries++;ET.got=[];
+  if(ET.tries>=3){etShow();return;}
+  $('etMsg').innerHTML='<span style="color:var(--bad)">'+ICON('x')+' Not quite.</span> Listen again and try once more ('+(3-ET.tries)+' left).';
+  setTimeout(()=>{document.querySelectorAll('#etKeys button').forEach(b=>b.classList.remove('good','bad'));etPlay();},700);}
+function etShow(){if(!ET.cur)return;ET.ans=true;$('etMsg').innerHTML='The answer was <b>'+ET.cur.notes.map(nameOf).join(' ')+'</b>'+(ET.cur.chord?' ('+(ET.cur.notes[1]-ET.cur.notes[0]===4?'major':'minor')+' chord)':'')+'.';
+  document.querySelectorAll('#etKeys button').forEach(b=>b.classList.toggle('good',ET.cur.notes.includes(+b.dataset.m)));etPlay();etScore();}
+$('etNew').onclick=etNew;$('etAgain').onclick=()=>{audio();etPlay();};$('etShow').onclick=etShow;
+$('etKind').onchange=()=>{SET.etKind=$('etKind').value;saveSet();};$('etRange').onchange=()=>{SET.etRange=$('etRange').value;saveSet();etKeys();};
+/* the mic: one clear new note at a time */
+function earMic(m,now){
+  if(!ET.cur||ET.ans||isAppSound(m,now))return;
+  if(mic.yinStable<3||now-(mic.onsetAt||0)>700)return;
+  if(ET.lastM===m&&now-ET.lastAt<600)return;
+  ET.lastM=m;ET.lastAt=now;etInput(m,'mic',document.querySelector('#etKeys button[data-m="'+m+'"]'));
+}
+
+/* ---------- Backing band: drums and bass made from this song's own chords ---------- */
+const BAND={on:!!SET.band,gain:null,noise:null,steps:null,chords:null,lastStep:null};
+function bandUi(){
+  const ok=S.song&&!S.lesson;$('bandBtn').style.display=ok?'':'none';
+  [$('bandBtn'),$('bandBtn2')].forEach(b=>b&&b.classList.toggle('on',BAND.on&&ok));
+  $('bandStyle').value=SET.bandStyle||'pop';$('bandVol').value=SET.bandVol!=null?SET.bandVol:60;
+  BAND.chords=null;
+}
+function bandToggle(){audio();BAND.on=!BAND.on;SET.band=BAND.on;saveSet();bandUi();
+  if(BAND.on){toast(S.mode==='practice'?'Backing band on. It plays along in Listen and Play in time.':'Backing band on: drums and bass from this song’s chords');if(S.mode==='practice')setMode('play');}
+  else{bandStop();toast('Backing band off');}}
+$('bandBtn').onclick=bandToggle;$('bandBtn2').onclick=bandToggle;
+$('bandStyle').onchange=()=>{SET.bandStyle=$('bandStyle').value;saveSet();BAND.chords=null;};
+$('bandVol').oninput=()=>{SET.bandVol=+$('bandVol').value;saveSet();if(BAND.gain)BAND.gain.gain.value=bandLevel();};
+const bandLevel=()=>.9*Math.pow((SET.bandVol!=null?SET.bandVol:60)/100,1.5);
+function bandStop(){BAND.lastStep=null;}
+/* the chord for each bar, worked out from the song's notes (or its chord names) */
+function bandChords(){
+  const beat=S.beat||.5,style=SET.bandStyle||'pop',bpb=style==='waltz'?3:4,bar=beat*bpb,end=S.end||0;
+  const src=S.song.chords?S.notes:S.notes.filter(n=>n.m!=null);
+  const bars=Math.max(1,Math.ceil((end+.01)/bar)),out=[];let prev=null;
+  for(let i=0;i<bars;i++){
+    const a=i*bar,b=a+bar;
+    if(S.song.chords){const n=src.filter(x=>x.t<b&&x.t+x.d>a)[0]||null;if(n&&n.c){const ms=chordMidis(n.c);const r=ms[0]%12;out.push({root:r,third:((ms.find(x=>[3,4].includes(((x-ms[0])%12+12)%12))||ms[0]+4)-ms[0])%12,ok:true});prev=out[out.length-1];continue;}out.push(prev||{root:0,third:4});continue;}
+    const h=new Array(12).fill(0);let low=null;
+    for(const n of src){if(n.t>=b||n.t+n.d<=a)continue;const w=Math.min(b,n.t+n.d)-Math.max(a,n.t);h[n.m%12]+=w*(n.t>=a-.02&&n.t<a+beat?1.5:1);if(low==null||n.m<low.m)low=n;}
+    if(low)h[low.m%12]+=bar*.6;
+    let best=null,bs=-1;
+    for(let r=0;r<12;r++)for(const q of [4,3]){const s=h[r]*1.2+h[(r+q)%12]+h[(r+7)%12]*.9-.4*(h[(r+1)%12]+h[(r+q+(q===4?-1:1))%12]+h[(r+6)%12]);if(s>bs){bs=s;best={root:r,third:q};}}
+    if(bs<=0.05&&prev)best=prev;
+    out.push(best||{root:0,third:4});prev=out[out.length-1];
+  }
+  return {beat,bpb,bar,style,chords:out};
+}
+function bandNoise(){if(BAND.noise)return BAND.noise;const a=audio(),len=a.sampleRate*.5,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;BAND.noise=b;return b;}
+function bandOut(){const a=audio();if(!BAND.gain||BAND.gain.context!==a){BAND.gain=a.createGain();BAND.gain.connect(master);}BAND.gain.gain.value=bandLevel();return BAND.gain;}
+function drum(kind,when,vol=1){
+  const a=audio(),out=bandOut(),t=a.currentTime+Math.max(0,when);
+  if(kind==='kick'){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.9*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(out);o.start(t);o.stop(t+.35);return;}
+  const n=a.createBufferSource();n.buffer=bandNoise();const f=a.createBiquadFilter(),g=a.createGain();
+  if(kind==='snare'){f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;g.gain.setValueAtTime(.5*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+    const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(160,t+.08);og.gain.setValueAtTime(.25*vol,t);og.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(og);og.connect(out);o.start(t);o.stop(t+.12);}
+  else{f.type='highpass';f.frequency.value=7000;const len=kind==='open'?.22:.05;g.gain.setValueAtTime(.22*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);}
+  n.connect(f);f.connect(g);g.connect(out);n.start(t);n.stop(t+.3);
+}
+function bassNote(m,when,dur){
+  const a=audio(),out=bandOut(),t=a.currentTime+Math.max(0,when);
+  const o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth';o2.type='sine';const hz=440*Math.pow(2,(m-69)/12);o.frequency.value=hz;o2.frequency.value=hz;
+  f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(260,t+Math.min(.4,dur));f.Q.value=2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.012);g.gain.setTargetAtTime(.3,t+.05,.15);g.gain.setTargetAtTime(0,t+dur*.92,.03);
+  o.connect(f);o2.connect(f);f.connect(g);g.connect(out);o.start(t);o2.start(t);o.stop(t+dur+.2);o2.stop(t+dur+.2);
+  markApp(m,dur+.2);
+}
+const PAT={
+  pop:{k:[0,4],s:[2,6],h:[0,1,2,3,4,5,6,7],b:[[0,0,2],[3,0,1],[4,7,2],[6,0,2]]},
+  rock:{k:[0,3,4],s:[2,6],h:[0,1,2,3,4,5,6,7],b:[[0,0,1],[1,0,1],[2,0,1],[3,0,1],[4,0,1],[5,0,1],[6,7,1],[7,0,1]]},
+  ballad:{k:[0,5],s:[4],h:[0,2,4,6],b:[[0,0,4],[4,7,4]]},
+  waltz:{k:[0],s:[2,4],h:[0,2,4],b:[[0,0,2],[2,7,2],[4,7,2]]},
+  swing:{k:[0,4],s:[2,6],h:[0,2,3,4,6,7],b:[[0,0,2],[2,'3',2],[4,7,2],[6,'a',2]]}
+};
+function bandTick(){
+  if(!BAND.on||!S.song||!S.playing||S.done||S.mode==='practice'||currentView!=='player'||S.lesson)return;
+  if(!BAND.chords)BAND.chords=bandChords();
+  const C=BAND.chords,sp=speed(),half=C.beat/2,steps=C.bpb*2,t=S.time+.06*sp;
+  if(t<0){BAND.lastStep=null;return;}
+  const step=Math.floor(t/half+1e-6);
+  if(BAND.lastStep===step)return;
+  if(BAND.lastStep!=null&&step<BAND.lastStep){BAND.lastStep=step;return;}
+  const from=BAND.lastStep==null?step:BAND.lastStep+1;BAND.lastStep=step;
+  for(let st=Math.max(from,step-2);st<=step;st++){
+    if(st*half>S.end+.05)continue;
+    const p=PAT[C.style]||PAT.pop,i=st%steps,barN=Math.floor(st/steps),ch=C.chords[Math.min(C.chords.length-1,barN)];
+    const swingOff=C.style==='swing'&&i%2===1?half*.33/sp:0;
+    const when=(st*half-S.time)/sp+swingOff;
+    if(p.k.includes(i))drum('kick',when);
+    if(p.s.includes(i))drum('snare',when,C.style==='ballad'?.6:1);
+    if(p.h.includes(i))drum(i===steps-1&&C.style==='rock'?'open':'hat',when,i%2?.6:1);
+    if(barN===0&&i===0&&st>0)drum('open',when,.5);
+    for(const [pos,iv,len] of p.b)if(pos===i){
+      let m=36+((ch.root+ (typeof iv==='number'?iv:iv==='3'?ch.third:(ch.root===0?11:-1)))%12+12)%12;
+      if(typeof iv==='string'&&iv==='a'){const nx=C.chords[Math.min(C.chords.length-1,barN+1)]||ch;m=36+((nx.root-1)%12+12)%12;}
+      if(m>47)m-=12;bassNote(m,when,len*half/sp*.95);
+    }
+  }
+}
+(function(){const f0=frame;})();
+const _countPractice0=countPractice;countPractice=function(dt){_countPractice0(dt);bandTick();};
+
+/* mode name in messages */
+const _say0=say;say=function(h){_say0(String(h).replace('Play the lit note. The song waits for you.','Wait mode: play the lit note. The song waits for you.').replace('Play the lit chord. The song waits for you.','Wait mode: play the lit chord. The song waits for you.'));};
+
+BACKUP_KEYS.push('hist','srStats','srCount','homeTab');
+$('back').onclick=()=>home();
+
+window.__app={get mic(){return mic},showResult,sightGo,etNew,ET,BAND,bandChords,guessGenre,homeTabs,startMic,noteCheck,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;
 window.__pianoState=()=>PIANO.state+':'+PIANO.bufs.size;window.__guitarState=()=>GUITAR.state+':'+GUITAR.bufs.size;
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;

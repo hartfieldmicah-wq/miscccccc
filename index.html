@@ -523,6 +523,10 @@ body.light #board{background:#2a2c3a}
         </div>
       </div>
       <div class="ctrl">
+        <div class="lbl"><span>Microphone</span></div>
+        <button id="calOpen" class="small"><svg class="i"><use href="#i-mic" xlink:href="#i-mic"/></svg>Set up the mic for my piano</button>
+      </div>
+      <div class="ctrl">
         <div class="lbl"><span>My recordings of this song</span></div>
         <div id="recList"></div>
       </div>
@@ -564,6 +568,13 @@ body.light #board{background:#2a2c3a}
 
   <!-- ============ Mic check ============ -->
   <section id="check" class="view">
+    <div class="panel" id="calPanel">
+      <b>Set up the mic for my piano</b>
+      <p class="hint">Takes about 30 seconds. Put the phone where it will sit while you play (on the music stand is ideal). The app learns your room’s background sound and how soft your quiet notes are, so it hears soft and low notes better.</p>
+      <div class="row"><button id="calBtn" class="primary"><svg class="i"><use href="#i-mic" xlink:href="#i-mic"/></svg>Start set-up</button><button id="calReset" class="small">Use standard settings</button></div>
+      <div id="calStep" style="font-size:1.25rem;font-weight:750;margin-top:12px"></div>
+      <p class="hint" id="calMsg"></p>
+    </div>
     <div class="panel">
       <b>Mic check</b>
       <p class="hint">Step 1: stay quiet and tap <b>Measure room noise</b>. Step 2: play a few single notes and watch what the app hears.</p>
@@ -1864,20 +1875,65 @@ function isAppSound(m,now){
    overtones are sounding in the spectrum (a real piano's overtones are slightly stretched, which is allowed for).
    A wanted note counts when it is clearly present and has just been struck (it rose since the step began).
    Pitch tracking (YIN) is still used for the tuner, the readout, and to notice wrong notes. */
-function magAt(db,binHz,f,tol){const c=f/binHz,w=Math.max(1.2,c*tol);let m=-200;for(let i=Math.max(1,Math.floor(c-w));i<=Math.ceil(c+w)&&i<db.length;i++)if(db[i]>m)m=db[i];return Math.pow(10,m/20);}
-function noteSal(db,binHz,midi){
-  const f=440*Math.pow(2,(midi-69)/12);let s=0;const W=[1,.9,.75,.6,.45,.35];
-  for(let h=1;h<=6;h++){const fh=f*h*Math.sqrt(1+.0003*h*h);if(fh>5000)break;s+=W[h-1]*magAt(db,binHz,fh,.018);}
-  return s;
+/* ---------- Hearing a real piano (music.11) ----------
+   The spectrum is divided by the room's own background sound (learned all the time, and by the set-up step),
+   so soft notes and low notes stand out. A wanted note counts when several of its overtones clearly sound,
+   it rose just now, and it is not explained better by a nearby note (octave, fifth, neighbour key). */
+const HMAX=5000;
+function micSpectrum(){
+  const binHz=ac.sampleRate/mic.an.fftSize,n=Math.min(mic.db.length,Math.ceil(HMAX*1.1/binHz));
+  if(!mic.lin||mic.lin.length!==n){mic.lin=new Float32Array(n);mic.np=null;mic.npS=new Float32Array(n);}
+  const lin=mic.lin;for(let i=0;i<n;i++)lin[i]=Math.pow(10,mic.db[i]/20)+1e-9;
+  if(!mic.np){mic.np=new Float32Array(n);mic.npAge=0;const c=SET.cal&&SET.cal.np&&SET.cal.binHz===binHz&&SET.cal.np;for(let i=0;i<n;i++)mic.np[i]=c&&c[i]?c[i]:lin[i];}
+  const np=mic.np;for(let i=0;i<n;i++){if(np[i]<1e-7)np[i]=lin[i];else if(lin[i]<np[i])np[i]=np[i]*.8+lin[i]*.2;else np[i]*=(lin[i]>np[i]*30&&mic.npAge<90)?1.25:1.0025;}mic.npAge=(mic.npAge||0)+1;
+  /* smooth: the floor near each bin is the quietest nearby value, so a ringing note can't hide itself */
+  const npS=mic.npS,R=6;for(let i=0;i<n;i++){let m=np[i];for(let j=Math.max(0,i-R);j<=Math.min(n-1,i+R);j++)if(np[j]<m)m=np[j];npS[i]=Math.max(m,1e-8);}
+  mic.binHz=binHz;mic.nbins=n;
 }
-function bandNoise(db,binHz){const a=[];for(let i=Math.floor(60/binHz);i<Math.floor(4000/binHz);i+=3)a.push(db[i]);a.sort((x,y)=>x-y);return Math.pow(10,a[Math.floor(a.length*.5)]/20);}
-/* is this note really there, and not just its neighbour key or the octave below? */
-function notePresent(db,binHz,midi,noise,wanted){
-  const s=noteSal(db,binHz,midi);if(s<noise*9)return 0;
-  const nb=Math.max(noteSal(db,binHz,midi-1),noteSal(db,binHz,midi+1));if(s<nb*1.25)return 0;
-  if(!wanted.has(midi-12)){const f=440*Math.pow(2,(midi-69)/12),fund=magAt(db,binHz,f,.018),lo=magAt(db,binHz,f/2,.018),lo3=magAt(db,binHz,f*1.5,.018);if(lo>fund*.5&&lo3>fund*.35&&midi>40)return 0;}
-  return s;
+function partial(f){
+  const L=mic.lin,c=f/mic.binHz,w=Math.max(.7,c*.012);if(c+w>=mic.nbins)return 0;
+  let best=0,bi=0;for(let i=Math.max(1,Math.floor(c-w));i<=Math.ceil(c+w);i++)if(L[i]>best){best=L[i];bi=i;}
+  /* how much the peak stands out from the spectrum right around it (a real overtone is a sharp spike) */
+  const r=Math.max(5,Math.round(c*.05)),arr=[];for(let i=Math.max(1,bi-r);i<=Math.min(mic.nbins-1,bi+r);i++)if(Math.abs(i-bi)>2)arr.push(L[i]);
+  arr.sort((a,b)=>a-b);const local=arr.length?arr[Math.floor(arr.length/2)]:best;
+  return Math.min(best/mic.npS[bi],best/(local+1e-12),60);
 }
+const midiHz=m=>440*Math.pow(2,(m-69)/12);
+function partials(m,H=10){const f=midiHz(m),B=m<48?.00012:m<72?.0002:.0004,o=[];for(let h=1;h<=H;h++){const fh=f*h*Math.sqrt(1+B*h*h);o.push(fh<HMAX?partial(fh):0);}return o;}
+function scoreOf(p){let s=0;for(let h=0;h<8;h++)s+=p[h]/(1+.12*h);return s;}
+function pFreqs(m,H){const f=midiHz(m),B=m<48?.00012:m<72?.0002:.0004,o=[];for(let h=1;h<=H;h++)o.push(f*h*Math.sqrt(1+B*h*h));return o;}
+/* evidence that only note a has (its overtones that note b does not share) */
+/* overtone sets are compared on the ideal harmonic series, so stretch differences between registers can't invent a unique overtone */
+const pIdeal=(m,H)=>{const f=midiHz(m),o=[];for(let h=1;h<=H;h++)o.push(f*h);return o;};
+function uniqueEv(a,b,others){const fa=pFreqs(a,8),ia=pIdeal(a,8),fb=pIdeal(b,16);if(others)for(const o of others)fb.push(...pIdeal(o,16));let s=0,n=0;for(let h=0;h<8;h++){const x=fa[h];if(x>=HMAX)break;if(fb.some(y=>Math.abs(ia[h]/y-1)<.012))continue;s+=Math.min(partial(x),30);n++;}return n?s/n:0;}
+/* does note a have any overtone that note b lacks? (an octave above has none) */
+function hasOwn(a,b){const fb=pIdeal(b,16);return pIdeal(a,8).some(x=>x<HMAX&&!fb.some(y=>Math.abs(x/y-1)<.012));}
+const CONFUSE=[12,-12,7,-7,5,-5,19,-19,24,4,-4,3,-3];
+function noteCheck(m,wanted){
+  const p=partials(m),sorted=p.slice().sort((a,b)=>b-a),top4=(sorted[0]+sorted[1]+sorted[2]+sorted[3])/4,strong=p.filter(v=>v>3).length;
+  const T=(SET.cal&&SET.cal.T)||5;
+  const r={m,p,top4,score:scoreOf(p),ok:false,why:''};
+  if(top4<T||strong<Math.min(top4>=2*T?2:3,p.filter((_,h)=>midiHz(m)*(h+1)<HMAX).length)){r.why='weak';return r;}
+  /* notes still ringing from earlier strikes, and the other wanted notes, can explain overtones near a neighbour */
+  const now0=performance.now(),ring=[...wanted].filter(w=>w!==m);if(mic.recent)for(const [k,t] of mic.recent)if(now0-t<2500&&k!==m)ring.push(k);
+  const nbs=c=>{if(wanted.has(c))return 0;const fs=pFreqs(c,8),ex=[];for(const o of ring)ex.push(...pFreqs(o,16));let s=0;fs.forEach((x,h)=>{if(x>=HMAX||ex.some(y=>Math.abs(x/y-1)<.015))return;s+=partial(x)/(1+.12*h);});return s;};
+  const nb=Math.max(nbs(m-1),nbs(m+1));
+  if(r.score<nb*1.1){r.why='neighbour';return r;}
+  /* could a related note (octave, fifth, fourth, third) explain what we hear better? */
+  const now=performance.now(),uM={};
+  for(const d of CONFUSE){const c=m+d;if(wanted.has(c)||c<21||c>108)continue;
+    const others=ring.filter(w=>w!==c),uc=uniqueEv(c,m,others),um=uniqueEv(m,c);
+    const ringing=mic.recent&&now-(mic.recent.get(c)||-1e9)<2500;
+    if(uc>=(d===-12?Math.max(4,top4*.3):4)&&(ringing?(hasOwn(m,c)&&um<Math.min(4,uc*.5)):(uc>um*(d%12===0?1.2:1.5)&&um<8))){r.why='is '+(d>0?'+':'')+d;return r;}
+    /* c's overtones are all inside m's (c is an octave or fifth above): m must show overtones of its own */
+    if(uc<4&&d>0&&wanted.size===1&&(m<48?um<Math.max(1,top4*.025):um<Math.max(3,top4*.2))){const pc=partials(c,6),t4=pc.slice().sort((a,b)=>b-a).slice(0,4).reduce((a,b)=>a+b,0)/4;if(t4>=T){r.why='is +'+d;return r;}}}
+  r.ok=true;return r;
+}
+/* YIN sometimes locks onto a sub-octave or sub-fifth of the real note: treat those as agreeing */
+function harmRel(a,b,noOct){const r=midiHz(Math.max(a,b))/midiHz(Math.min(a,b));for(let k=1;k<=6;k++){if(noOct&&(k===2||k===4))continue;if(Math.abs(r/k-1)<.02)return true;}return false;}
+/* strength of note m counting only overtones that notes still ringing can't explain (so a fast run can still show a rise) */
+function ringSet(m,now){const r=[];if(mic.recent)for(const [k,t] of mic.recent)if(now-t<2500&&k!==m)r.push(k);return r;}
+function ownScore(m,ring){const fs=pFreqs(m,8),ex=[];for(const o of ring)ex.push(...pFreqs(o,16));let s=0,w=0;fs.forEach((x,h)=>{const k=1/(1+.12*h);if(x>=HMAX||ex.some(y=>Math.abs(x/y-1)<.012))return;s+=partial(x)*k;w+=k;});return w?s*5.5/w:scoreOf(partials(m));}
 function micTargets(){
   if(!S.song||currentView!=='player'||S.mode==='listen'||S.done)return [];
   if(S.mode==='practice')return S.waiting?S.waiting.slice():[];
@@ -1895,13 +1951,13 @@ function listen(now){
   /* quiet-room level, followed slowly, so the app adapts to the room and to the phone's mic */
   (mic.lv=mic.lv||[]).push(e);if(mic.lv.length>200)mic.lv.shift();
   if(mic.frames%10===0){const so=mic.lv.slice().sort((x,y)=>x-y);mic.floor=so[Math.floor(so.length*.1)]||mic.floor;}
-  const thr=Math.min(sensToThr(SET.sens),Math.max(mic.floor*2.5,0.0012));
-  mic.thr=thr;const thrLo=Math.min(thr,Math.max(mic.floor*1.4,0.0008));
+  const thr=Math.min(sensToThr(SET.sens),Math.max(mic.floor*2.5,0.0006));
+  mic.thr=thr;const thrLo=Math.min(thr,Math.max(mic.floor*1.3,0.0003));mic.gate=Math.max(mic.floor*1.15,0.0002);
   const recentMin=Math.min(...mic.hist.slice(-4),1);
   mic.hist.push(e);if(mic.hist.length>12)mic.hist.shift();
   mic.peak=Math.max(mic.peak||0,e);
   if(e<mic.peak*.6||e<thr) mic.armed=true;
-  if(mic.armed&&e>thr&&e>recentMin*1.35&&e-recentMin>thr*.35&&now-(mic.lastOn||0)>220){mic.lastOn=now;mic.onset=true;mic.onsetAt=now;if(window.__micDebug)window.__micDebug.push(['onset',Math.round(now),+e.toFixed(4),+thr.toFixed(4)]);mic.armed=false;mic.peak=e;mic.gotThisOnset=false;mic.yinCand=null;mic.yinN=0;}
+  if(mic.armed&&e>thr&&e>recentMin*1.35&&e-recentMin>thr*.35&&now-(mic.lastOn||0)>220){mic.lastOn=now;mic.pre=mic.prevScore;mic.okN=new Map();mic.dip=new Map();mic.onset=true;mic.onsetAt=now;if(window.__micDebug)window.__micDebug.push(['onset',Math.round(now),+e.toFixed(4),+thr.toFixed(4)]);mic.armed=false;mic.peak=e;mic.gotThisOnset=false;mic.yinCand=null;mic.yinN=0;}
   const view=currentView;
   if(view==='player'&&S.song&&!S.song.chords){
     an.getFloatFrequencyData(mic.db);mic.dbFresh=true;
@@ -1910,10 +1966,10 @@ function listen(now){
     (mic.spec=mic.spec||[]).push(cur);if(mic.spec.length>5)mic.spec.shift();
     const old=mic.spec[0];let up=0,tot=0;for(let i=0;i<n;i++){const d=cur[i]-old[i];if(d>0)up+=d;tot+=old[i];}
     const flux=tot?up/tot:0;mic.flux=flux;
-    if(flux>.5&&e>thrLo&&now-(mic.lastOn||0)>220){mic.lastOn=now;mic.onset=true;mic.onsetAt=now;mic.armed=false;mic.peak=e;mic.gotThisOnset=false;mic.yinCand=null;mic.yinN=0;if(window.__micDebug)window.__micDebug.push(['flux',Math.round(now),+flux.toFixed(2)]);}
+    if(flux>.5&&e>mic.gate&&now-(mic.lastOn||0)>220){mic.lastOn=now;mic.pre=mic.prevScore;mic.okN=new Map();mic.dip=new Map();mic.onset=true;mic.onsetAt=now;mic.armed=false;mic.peak=e;mic.gotThisOnset=false;mic.yinCand=null;mic.yinN=0;if(window.__micDebug)window.__micDebug.push(['flux',Math.round(now),+flux.toFixed(2)]);}
   }else mic.dbFresh=false;
   let f=null;if(e>thr*.7)f=detectPitch(tail,ac.sampleRate);
-  mic.hz=f||0;
+  mic.hz=f||0;{const mm=f?Math.round(69+12*Math.log2(f/440)):null;if(mm!=null&&mm===mic.yinLast)mic.yinStable=(mic.yinStable||0)+1;else mic.yinStable=mm!=null?1:0;mic.yinLast=mm;}
   const exact=f?69+12*Math.log2(f/440):null,m=f?Math.round(exact):null;
   micLive({e,thr,f,m});
   if(e<thrLo||(e<thr&&view!=='player')){mic.count=0;mic.cur=0;if(now-mic.liveAt>500)showHeard(null);
@@ -1939,30 +1995,44 @@ function listen(now){
   }
   const tg=micTargets();if(!tg.length)return;
   if(!mic.dbFresh)an.getFloatFrequencyData(mic.db);
-  const binHz=ac.sampleRate/an.fftSize,noise=bandNoise(mic.db,binHz);
+  micSpectrum();
   const wanted=new Set(tg.map(n=>n.m));
-  /* forget baselines of notes no longer wanted */
   for(const k of [...mic.base.keys()])if(!wanted.has(k))mic.base.delete(k);
-  const fresh=now-mic.onsetAt<450;const onsetNow=mic.onsetAt;let matched=0;
+  const fresh=now-mic.onsetAt<450;let matched=0;
+  /* pitch tracker's view, used to veto single notes that are clearly something else */
+  const yinPc=f&&mic.yinStable>=2?((m%12)+12)%12:null;
   for(const n of tg){
-    const sal=e>=thrLo?notePresent(mic.db,binHz,n.m,noise,wanted):0;
-    const raw=noteSal(mic.db,binHz,n.m);
+    const c=e>=mic.gate?noteCheck(n.m,wanted):{ok:false,score:scoreOf(partials(n.m)),why:'quiet',top4:0};
+    const raw=c.score,rs=ringSet(n.m,now),own=rs.length?ownScore(n.m,rs):null;
     if(!mic.base.has(n.m)){mic.base.set(n.m,raw);if(!fresh)continue;}
     const base=mic.base.get(n.m),sinceHit=now-(mic.recent.get(n.m)||-1e9);
     if(sinceHit<350&&!(fresh&&mic.onsetAt>mic.recent.get(n.m))){mic.base.set(n.m,Math.max(base,raw));continue;}
-    if(sal&&(fresh||sal>base*2.2)){
+    const pre=mic.pre&&mic.pre.get(n.m);
+    const preO=mic.pre&&mic.pre.get('o'+n.m);
+    /* a re-struck note that was still ringing: the hammer briefly dips the sound, then it swells back up */
+    mic.dip=mic.dip||new Map();if(fresh){const dv=mic.dip.get(n.m);mic.dip.set(n.m,dv==null?raw:Math.min(dv,raw));}
+    const dip=fresh?mic.dip.get(n.m):null,reStrike=dip!=null&&pre!=null&&raw>=dip*1.8+2&&raw>=pre*.8;
+    const rose=fresh?(pre==null||raw>=pre*1.45+2||reStrike||(own!=null&&preO!=null&&own>=preO*1.6+3)):(raw>base*3&&c.top4>=2*((SET.cal&&SET.cal.T)||5)&&(yinPc==null||yinPc===((n.m%12)+12)%12));
+    let veto=false;
+    if(c.ok&&rose&&tg.length===1&&yinPc!=null&&yinPc!==((n.m%12)+12)%12&&!(m<n.m&&harmRel(m,n.m,true))){const ringing=[...mic.recent].some(([k,t])=>now-t<2000&&((k-m)%12+12)%12===0);if(!ringing)veto=true;}
+    if(window.__micDebug&&window.__micDbg2)window.__micDebug.push(['t',Math.round(now),n.m,c.why||'ok',+(c.top4||0).toFixed(1),+raw.toFixed(1),pre==null?null:+pre.toFixed(1),fresh,veto]);
+    /* two frames in a row must agree, so one lucky frame of a wrong note can't count */
+    mic.okN=mic.okN||new Map();const good=c.ok&&rose&&!veto,okn=good?(mic.okN.get(n.m)||0)+1:(fresh?(mic.okN.get(n.m)||0):0);mic.okN.set(n.m,okn);
+    if(good&&okn>=2){
       if(isAppSound(n.m,now))continue;
       if(S.mode==='practice'&&(!S.waiting||!S.waiting.includes(n)))break;
-      matched++;mic.base.set(n.m,raw*4);mic.gotThisOnset=true;mic.liveAt=now;mic.onsetAt=0;mic.recent.set(n.m,now);
-      if(window.__micDebug)window.__micDebug.push(['hit',Math.round(now),n.m,+(sal/noise).toFixed(1),fresh]);
+      matched++;mic.base.set(n.m,raw*4);mic.gotThisOnset=true;mic.liveAt=now;if(tg.length===1)mic.onsetAt=0;mic.recent.set(n.m,now);
+      if(window.__micDebug)window.__micDebug.push(['hit',Math.round(now),n.m,+c.top4.toFixed(1),fresh]);
       showHeard(n.m,0,false);heard(n.m,'mic');
     }else mic.base.set(n.m,Math.min(base,raw));
   }
+  /* remember how strongly each wanted note sounds right now, so a new strike must make it rise */
+  const prev=new Map();for(const n of tg){prev.set(n.m,scoreOf(partials(n.m)));const rs=ringSet(n.m,now);prev.set('o'+n.m,rs.length?ownScore(n.m,rs):null);}mic.prevScore=prev;
   /* a clearly different note right after a strike = wrong note (practice mode shows what you played) */
   if(!matched&&f&&e>thr&&now-mic.onsetAt<600&&!mic.gotThisOnset&&!isAppSound(m,now)){
     const pcs=new Set(tg.map(n=>((n.m%12)+12)%12));
     const ringing=[...mic.recent].some(([k,t])=>now-t<2000&&(k-m)%12===0);
-    if(!pcs.has(((m%12)+12)%12)&&!ringing){if(mic.yinCand===m)mic.yinN++;else{mic.yinCand=m;mic.yinN=1;}
+    if(!pcs.has(((m%12)+12)%12)&&!ringing&&!tg.some(n=>harmRel(m,n.m))){if(mic.yinCand===m)mic.yinN++;else{mic.yinCand=m;mic.yinN=1;}
       if(mic.yinN>=4&&now-mic.wrongAt>700){if(window.__micDebug)window.__micDebug.push(['wrong',Math.round(now),m,tg.map(n=>n.m).join('+')]);mic.wrongAt=now;mic.gotThisOnset=true;heard(m,'mic');}}
   }
 }
@@ -3169,7 +3239,44 @@ $('setGoal').onchange=()=>{SET.goal=+$('setGoal').value;saveSet();goalMe();goalH
 $('setAutoFix').checked=SET.autoFix!==false;
 $('setAutoFix').onchange=()=>{SET.autoFix=$('setAutoFix').checked;saveSet();};
 renderChordLib();
-window.__app={get mic(){return mic},startMic,noteSal,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
+/* ---------- Set up the mic for my piano: learns the room's sound and how loud your soft notes are ---------- */
+let calRun=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function calShow(step,msg){$('calStep').innerHTML=step;$('calMsg').innerHTML=msg||'';}
+async function runCal(){
+  if(calRun)return;audio();if(!mic&&!await startMic())return;calRun={stop:false};const btn=$('calBtn');btn.disabled=true;
+  try{
+    const an=mic.an;
+    calShow('<span class="spin"></span>Stay quiet…','Learning your room’s background sound for 3 seconds.');
+    const snaps=[],lv=[];
+    for(let i=0;i<60&&!calRun.stop;i++){await wait(50);an.getFloatFrequencyData(mic.db);micSpectrum();snaps.push(Float32Array.from(mic.lin));lv.push(mic.rms||0);}
+    const n=snaps[0].length,np=new Float32Array(n);
+    for(let k=0;k<n;k++){const v=snaps.map(s=>s[k]).sort((a,b)=>a-b);np[k]=v[Math.floor(v.length*.6)];}
+    mic.np=np;
+    const steps=[[60,'Middle C'],[52,'The E below middle C (E3)'],[72,'The C above middle C (C5)']],res=[];
+    for(const [m,label] of steps){
+      if(calRun.stop)break;
+      calShow(label+': play it <b>softly</b>, 3 times','Like you would in a quiet passage. Leave a short gap between each.');
+      const vals=[];let lastOn=mic.lastOn||0,t0=performance.now(),best=0,watching=0;
+      while(vals.length<3&&performance.now()-t0<15000&&!calRun.stop){
+        await wait(30);an.getFloatFrequencyData(mic.db);micSpectrum();
+        if((mic.lastOn||0)!==lastOn){lastOn=mic.lastOn;if(watching&&best)vals.push(best);watching=performance.now();best=0;}
+        if(watching){const p=partials(m),t4=p.slice().sort((a,b)=>b-a).slice(0,4).reduce((a,b)=>a+b,0)/4;best=Math.max(best,t4);
+          if(performance.now()-watching>450){if(best)vals.push(best);watching=0;best=0;$('calMsg').textContent='Heard '+vals.length+' of 3…';}}
+      }
+      if(vals.length){vals.sort((a,b)=>a-b);res.push({m,label,v:vals[Math.floor(vals.length/2)]});}
+    }
+    if(calRun.stop){calShow('Stopped.','');return;}
+    const T=res.length?Math.max(3,Math.min(8,.4*Math.min(...res.map(r=>r.v)))):5;
+    const binHz=ac.sampleRate/an.fftSize;
+    SET.cal={T:+T.toFixed(2),binHz,np:Array.from(np,x=>+x.toPrecision(3)),date:today()};saveSet();
+    calShow(ICON('check')+' All set','Your piano and room are learned. '+(res.length?res.map(r=>esc(r.label)+': '+(r.v>=T*2?'clear':'heard')).join(' · '):'No notes were heard, so the standard settings are kept. Try again a little louder or with the phone closer.')+'<br>'+(T<5?'It will now pick up softer playing than before.':'Your notes came through clearly, so it keeps a strict ear for wrong notes.'));
+  }finally{btn.disabled=false;calRun=null;}
+}
+$('calBtn').onclick=runCal;
+$('calReset').onclick=()=>{delete SET.cal;saveSet();if(mic)mic.np=null;calShow('Back to the standard settings.','');};
+$('calOpen').onclick=()=>{drawer(false);showView('check');};
+window.__app={get mic(){return mic},startMic,noteCheck,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;
 window.__pianoState=()=>PIANO.state+':'+PIANO.bufs.size;window.__guitarState=()=>GUITAR.state+':'+GUITAR.bufs.size;
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;

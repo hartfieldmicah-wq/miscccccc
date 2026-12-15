@@ -1,17 +1,22 @@
-My Music Teacher - music.2 (Dec 15, 2026)
+My Music Teacher - music.3 (Dec 15, 2026)
 
 HOW TO UPLOAD
-Upload everything in this zip to your GitHub repository (top level), keeping the "songs" folder as a folder:
-  index.html, manifest.webmanifest, icon-180.png, icon-192.png, icon-512.png, songs/
-Replace the files from music.1. You can delete old library1.js and library2.js if they are still there.
+Upload everything in this zip to your GitHub repository, replacing music.2's files and keeping "songs" as a folder:
+  index.html, manifest.webmanifest, icon-180.png, icon-192.png, icon-512.png, songs/  (pack0.js to pack31.js + index.js)
+Your progress and uploaded songs stay on your phone.
 
-IPHONE HOME-SCREEN ICON
-Open your GitHub Pages link in Safari > Share button > "Add to Home Screen". The logo becomes the app icon.
-(If you added it before, delete the old home-screen icon and add it again.)
+NEW IN music.3
+- Christmas shelf (first chip on the Songs page): 58 carols on piano, 66 on guitar.
+  New: Jingle Bells (verse + chorus), Deck the Halls, We Wish You a Merry Christmas, We Three Kings, each with
+  a left-hand part and a guitar chord version. Library carols now show their real names: O Little Town of
+  Bethlehem, Hark! The Herald Angels Sing, Joy to the World, O Come All Ye Faithful, Away in a Manger,
+  In the Bleak Midwinter, What Child Is This, The First Noel, Silent Night, O Holy Night and more.
+- 1,351 songs from OpenScore Lieder (CC0): classical songs for voice and piano, played as sung melody in
+  the right hand and the piano's bass in the left. New "Art songs" genre.
+- 15 more Mutopia pieces (Chopin, Scriabin, Rachmaninoff, Beethoven and 3 Christmas carols).
+- Library total: 2,947 songs, every one with its licence on the Me > Credits screen.
+- Uploads: duplicates (same name or same notes as a song already in the app) are skipped automatically,
+  and "Manage my uploads" has a Remove duplicates button.
 
-NEW IN music.2
-- Upload many MIDI files at once, or a .zip full of them (Songs page > "Upload MIDI files or .zip").
-  They are stored in a song database on your device and appear under the "My uploads" shelf.
-  "Manage my uploads" lets you search, open and delete them.
-- Streak counter removed.
-- The logo is now the real app icon (icon files + manifest).
+NOTE: the 4 typed-in carols (Jingle Bells, Deck the Halls, We Wish You, We Three Kings) were written in from the
+public-domain tunes, not converted from a file. If a note sounds wrong, tell me which bar.

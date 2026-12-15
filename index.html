@@ -203,7 +203,7 @@ canvas{display:block;width:100%;background:#0b0c13}
     <div id="songs"></div>
     <h2>My uploaded songs</h2>
     <div class="panel" id="upPanel">
-      <p class="hint">Upload as many MIDI files (.mid) as you like at once, or one <b>.zip</b> full of them. They are saved in a song database on this device and show up under the <b>My uploads</b> shelf. Only upload music you are allowed to use.</p>
+      <p class="hint">Upload as many MIDI files (.mid) as you like at once, or one <b>.zip</b> full of them. They are saved in a song database on this device and show up under the <b>My uploads</b> shelf. Duplicates (same name or same notes as a song already in the app) are skipped automatically. Only upload music you are allowed to use.</p>
       <div class="drop" id="drop">
         <div class="row" style="justify-content:center">
           <button id="fileBtn" type="button"><svg class="i"><use href="#i-upload" xlink:href="#i-upload"/></svg>Upload MIDI files or .zip</button>
@@ -218,7 +218,7 @@ canvas{display:block;width:100%;background:#0b0c13}
       <details id="manage"><summary>Manage my uploads <small id="myCount" style="color:var(--dim);font-weight:400"></small></summary>
         <input id="mySearch" type="search" placeholder="Search my uploads" autocomplete="off">
         <div class="mylist" id="myList"></div>
-        <div class="row" style="margin-top:8px"><button id="delAll" class="small">Delete all uploads</button></div>
+        <div class="row" style="margin-top:8px"><button id="dedupe" class="small">Remove duplicates</button><button id="delAll" class="small">Delete all uploads</button></div>
       </details>
     </div>
   </section>
@@ -388,8 +388,6 @@ const SONGS=[
   'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'),
  song('Frère Jacques','Easy',0.45,
   'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2'),
- song('Jingle Bells (chorus)','Easy',0.4,
-  'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2'),
  song('Happy Birthday','Easy',0.55,
   'G4:0.75 G4:0.25 A4 G4 C5 B4:2 G4:0.75 G4:0.25 A4 G4 D5 C5:2 G4:0.75 G4:0.25 G5 E5 C5 B4 A4 F5:0.75 F5:0.25 E5 C5 D5 C5:2'),
  song('Minuet in G – Petzold','Medium',0.45,
@@ -405,6 +403,36 @@ const SONGS=[
  song('Joy to the World (opening)','Medium',0.55,'C5 B4:0.75 A4:0.25 G4:1.5 F4:0.5 E4 D4 C4:1.5 G4:0.5 A4:1.5 A4:0.5 B4:1.5 B4:0.5 C5:2'),
  song('Greensleeves (opening)','Hard',0.4,'A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:2 A4 A4:1.5 G#4:0.5 A4 B4:2 G#4 E4:2')
 ];
+
+/* ---------- Christmas carols (public-domain tunes) with chords for both hands and for guitar.
+   Melody bars are separated by |, one chord per bar. ---------- */
+function carol(title,level,unit,beats,pickup,melody,chords,pickNote){
+  const mel=(pickNote?pickNote+' ':'')+melody.replace(/\|/g,' ');
+  const notes=parse(mel,unit,'r');
+  const ch=chords.split(/\s+/),out=[];
+  ch.forEach((c,i)=>{const t=(pickup+i*beats)*unit,root=NAMES.indexOf(c.replace(/m?7?$/,'').replace(/m$/,''));let m=48+root;if(m>55)m-=12;
+    out.push({m,t,d:beats*unit*.95,h:'l'});if(beats>=3)out.push({m:m+7,t:t+Math.floor(beats/2)*unit,d:Math.ceil(beats/2)*unit*.9,h:'l'});});
+  const s={title,level,beat:unit,notes:notes.concat(out).sort((a,b)=>a.t-b.t),xmas:true};
+  const g={title:'Chords: '+title,level:'Easy',beat:unit,chords:ch,xmas:true,notes:ch.map((c,i)=>({c,t:(pickup+i*beats)*unit,d:beats*unit}))};
+  return [s,g];
+}
+const CAROLS=[
+ carol('Jingle Bells (verse and chorus)','Medium',0.3,4,0,
+  'G3 E4 D4 C4 | G3:3 G3:0.5 G3:0.5 | G3 E4 D4 C4 | A3:4 | A3 F4 E4 D4 | B3:4 | G4 G4 F4 D4 | E4:4 | G3 E4 D4 C4 | G3:4 | G3 E4 D4 C4 | A3:3 A3 | A3 F4 E4 D4 | G4 G4 G4 G4 | A4 G4 F4 D4 | C4:4 | '+
+  'E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4',
+  'C C C F F G G C C C C F F G G C C C C C F C D7 G7 C C C C F C G7 C'),
+ carol('Deck the Halls','Easy',0.42,4,0,
+  'G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 | C4 B3 C4:2 | G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 | C4 B3 C4:2 | '+
+  'D4:1.5 E4:0.5 F4 D4 | E4:1.5 F4:0.5 G4 D4 | E4:0.5 F#4:0.5 G4 A4:0.5 B4:0.5 C5 | B4 A4 G4:2 | G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | A4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:1.5 F4:0.5 | E4 D4 C4:2',
+  'C C G C C C G C G C D G C C F C'),
+ carol('We Wish You a Merry Christmas','Easy',0.42,3,1,
+  'C4 C4:0.5 D4:0.5 C4:0.5 B3:0.5 | A3 A3 A3 | D4 D4:0.5 E4:0.5 D4:0.5 C4:0.5 | B3 G3 G3 | E4 E4:0.5 F4:0.5 E4:0.5 D4:0.5 | C4 A3 G3:0.5 G3:0.5 | A3 D4 B3 | C4:2 G3 | '+
+  'C4 C4 C4 | B3:2 B3 | C4 B3 A3 | G3:2 D4 | E4 D4 C4 | G4 G3 G3:0.5 G3:0.5 | A3 D4 B3 | C4:3',
+  'C F D7 G E7 Am G C C G Am G C C G C','G3'),
+ carol('We Three Kings (verse)','Easy',0.45,3,0,
+  'B4:2 A4 | G4:2 E4 | F#4 G4 F#4 | E4:3 | B4:2 A4 | G4:2 E4 | F#4 G4 F#4 | E4:3 | G4:2 G4 | A4:2 A4 | B4:2 B4 | D5 C5 B4 | A4 B4 A4 | G4:2 F#4 | E4:3',
+  'Em Em B7 Em Em Em B7 Em G D Em G D B7 Em')
+];
 const GENRE={'Classical':/Elise|Ode|Minuet|Canon/,'Kids':/Twinkle|Fr.re|Mary|Buns|Lune|Row|London|Birthday/,'Holiday':/Jingle|Silent|Joy to/,'Folk and hymns':/Saints|Grace|Greensleeves|Rising Sun/,'Practice loops':/Campfire/};
 const POPB=/Elise|Ode|Twinkle|Jingle|Birthday|Saints|Grace|Greensleeves|Rising Sun|Canon|Campfire|Silent|Joy to/;
 const RANK={Beginner:0,Easy:1,Medium:2,Hard:3};
@@ -412,7 +440,8 @@ const RANK={Beginner:0,Easy:1,Medium:2,Hard:3};
 /* ---------- Guitar chords: frets from low E to high E, -1 = don't play ---------- */
 const CHORDS={
  Em:[0,2,2,0,0,0],Am:[-1,0,2,2,1,0],E:[0,2,2,1,0,0],A:[-1,0,2,2,2,0],D:[-1,-1,0,2,3,2],
- Dm:[-1,-1,0,2,3,1],C:[-1,3,2,0,1,0],G:[3,2,0,0,0,3],F:[1,3,3,2,1,1],Bm:[-1,2,4,4,3,2],'F#m':[2,4,4,2,2,2]
+ Dm:[-1,-1,0,2,3,1],C:[-1,3,2,0,1,0],G:[3,2,0,0,0,3],F:[1,3,3,2,1,1],Bm:[-1,2,4,4,3,2],'F#m':[2,4,4,2,2,2],
+ G7:[3,2,0,0,0,1],D7:[-1,-1,0,2,1,2],E7:[0,2,0,1,0,0],B7:[-1,2,1,2,0,2],A7:[-1,0,2,0,2,0]
 };
 const chordSong=(title,level,list)=>({title,level,beat:0.6,chords:list.split(' '),notes:list.split(' ').map((c,i)=>({c,t:i*2.4,d:2.4}))});
 const CHORD_SONGS=[
@@ -458,14 +487,16 @@ function loadPack(no){
   });
 }
 const LIB=(window.LIB_INDEX||[]).map(e=>({title:e.t,composer:e.c,genre:e.g,inst:e.i,level:e.lv,lib:e,pop:e.pop||0,key:'lib:'+e.t+'|'+e.c,
-  credit:'Mutopia · '+e.lic+(e.by?' · typeset by '+e.by:'')+(e.a?' · arranged for piano from a vocal or band score':'')}));
+  xmas:!!e.x,credit:(e.src==='openscore'?'OpenScore Lieder · ':'Mutopia · ')+e.lic+(e.by?' · typeset by '+e.by:'')+(e.a?' · arranged for piano from a vocal or band score':'')}));
 function decodeLib(s){
   const n=PACKS[s.lib.p][s.lib.id];const out=[];let t=0;
   for(let i=0;i<n.length;i+=4){t+=n[i+1];out.push({m:n[i],t:t/100,d:n[i+2]/100,h:n[i+3]?'r':'l'});}
   return out;
 }
-SONGS.forEach(s=>{s.key='b:'+s.title;s.genre=Object.keys(GENRE).find(g=>GENRE[g].test(s.title))||'Other';s.pop=POPB.test(s.title)?50:0;s.builtIn=true;});
-CHORD_SONGS.forEach(s=>{s.key='c:'+s.title;s.genre='Guitar chord songs';s.pop=90;s.inst='guitar';s.builtIn=true;});
+CAROLS.forEach(([p,g])=>{SONGS.push(p);CHORD_SONGS.push(g);});
+SONGS.forEach(s=>{s.key='b:'+s.title;s.genre=s.xmas||/Silent|Joy to/.test(s.title)?'Christmas':Object.keys(GENRE).find(g=>GENRE[g].test(s.title))||'Other';s.pop=POPB.test(s.title)?50:0;s.builtIn=true;});
+CHORD_SONGS.push({...chordSong('Chords: Silent Night','Easy','C C G7 C F C F C G7 C C C'),xmas:true});
+CHORD_SONGS.forEach(s=>{s.key='c:'+s.title;s.genre=s.xmas?'Christmas':'Guitar chord songs';s.pop=90;s.inst='guitar';s.builtIn=true;});
 
 /* ---------- My imported songs: IndexedDB (big), with the old localStorage list kept as it was ---------- */
 let MINE=[];
@@ -550,6 +581,9 @@ async function unzip(buf){
   }
   return out;
 }
+/* Duplicate check: same name (ignoring case, accents, punctuation, "(2)", "copy", "v2"…) or exactly the same notes */
+function normTitle(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\.(midi?|kar)$/,'').replace(/\((\d+|copy|tune:[^)]*)\)/g,' ').replace(/\b(copy|final|v\d+|version \d+|midi|mid)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();}
+function fingerprint(notes){if(!notes||!notes.length)return '';const a=notes.slice().sort((x,y)=>x.t-y.t||x.m-y.m);return a.length+':'+a.slice(0,48).map(n=>n.m).join(',');}
 /* Import any mix of .mid files and .zip files into the on-device song database */
 async function importFiles(files){
   files=[...files];if(!files.length) return;
@@ -559,23 +593,28 @@ async function importFiles(files){
     if(/\.zip$/i.test(f.name)){try{msg.textContent='Opening '+f.name+'…';items=items.concat(await unzip(await f.arrayBuffer()));}catch(e){msg.textContent=f.name+': '+e.message;}}
     else if(/\.(mid|midi|kar)$/i.test(f.name)) items.push({name:f.name,file:f});
   }
-  let added=0,bad=0,batch=[];const names=new Set(MINE.map(s=>s.title));
+  let added=0,bad=0,dup=0,batch=[];const names=new Set(MINE.map(s=>s.title));
+  const seenT=new Set(MINE.map(s=>normTitle(s.title)).concat(LIB.map(s=>normTitle(s.title)),SONGS.map(s=>normTitle(s.title.replace(/ – .*$/,'')))));
+  const seenF=new Set(MINE.map(s=>fingerprint(s.notes)));
   for(let i=0;i<items.length;i++){
     const it=items[i];
     try{
       const notes=readMidi(it.buf||await it.file.arrayBuffer());
       let title=it.name.replace(/\.(midi?|kar)$/i,'').replace(/[_]+/g,' ').trim()||'Song';
+      const nt=normTitle(title),fp=fingerprint(notes);
+      if((nt&&seenT.has(nt))||seenF.has(fp)){dup++;throw 'dup';}
+      seenT.add(nt);seenF.add(fp);
       let t=title,n=2;while(names.has(t)&&!MINE.some(x=>x.title===t&&x.notes.length===notes.length))t=title+' ('+(n++)+')';
       names.add(t);
       const s={title:t,notes:notes.map(x=>({m:x.m,t:Math.round(x.t*1000)/1000,d:Math.round(x.d*1000)/1000,h:x.h})),added:Date.now()};
       batch.push(s);MINE=MINE.filter(x=>x.title!==t).concat(mineObj(s));added++;
-    }catch(e){bad++;}
+    }catch(e){if(e!=='dup')bad++;}
     if(batch.length>=50||i===items.length-1){if(batch.length&&!await idb.putMany(batch)){const all=store.get('mySongs',[]).concat(batch);if(!store.set('mySongs',all))S.unsaved=true;}batch=[];}
     meter.firstElementChild.style.width=Math.round(100*(i+1)/items.length)+'%';
     if(i%10===0){msg.textContent='Adding songs… '+(i+1)+' of '+items.length;await new Promise(r=>setTimeout(r,0));}
   }
   meter.style.display='none';
-  msg.textContent=items.length?('Added '+added+' song'+(added===1?'':'s')+' to your library'+(bad?'. '+bad+' file'+(bad===1?'':'s')+' could not be read (not a standard MIDI file)':'')+'.'+(S.unsaved?' This device is out of space, so some songs are only kept until you close the app.':'')):'No MIDI files found. Pick .mid files or a .zip that contains them.';
+  msg.textContent=items.length?('Added '+added+' song'+(added===1?'':'s')+' to your library'+(dup?'. Skipped '+dup+' duplicate'+(dup===1?'':'s')+' (already in the app or uploaded twice)':'')+(bad?'. '+bad+' file'+(bad===1?'':'s')+' could not be read (not a standard MIDI file)':'')+'.'+(S.unsaved?' This device is out of space, so some songs are only kept until you close the app.':'')):'No MIDI files found. Pick .mid files or a .zip that contains them.';
   if(added){shelf='mine';store.set('shelf','mine');renderShelves();songList();renderMyList();}
 }
 function renderMyList(){
@@ -868,7 +907,7 @@ function load(songObj,lesson){
   if(songObj.chords)S.beat=.6;
   favUi();
   if(songObj.key&&!lesson){const r=store.get('recent',[]).filter(k=>k!==songObj.key);r.unshift(songObj.key);store.set('recent',r.slice(0,30));}
-  $('credit').innerHTML=songObj.lib?esc(songObj.title)+' – '+esc(songObj.composer)+'. Notes: '+(songObj.lib.u?'<a target="_blank" rel="noopener" href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id='+songObj.lib.u+'">Mutopia Project</a>':'Mutopia Project (mutopiaproject.org)')+', licence '+esc(songObj.lib.lic)+(songObj.lib.by?', typeset by '+esc(songObj.lib.by):'')+'. Easier levels are simplified automatically from the full score.':'';
+  $('credit').innerHTML=songObj.lib?esc(songObj.title)+' – '+esc(songObj.composer)+'. Notes: '+(songObj.lib.src==='openscore'?'<a target="_blank" rel="noopener" href="https://github.com/OpenScore/Lieder">OpenScore Lieder</a> (sung melody in the right hand, piano bass in the left)':songObj.lib.u?'<a target="_blank" rel="noopener" href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id='+songObj.lib.u+'">Mutopia Project</a>':'Mutopia Project (mutopiaproject.org)')+', licence '+esc(songObj.lib.lic)+(songObj.lib.by?', typeset by '+esc(songObj.lib.by):'')+'. Easier levels are simplified automatically from the full score.':'';
   setMode(lesson?'practice':S.mode);
 }
 function savePrefs(){if(!S.song||!S.song.key)return;const p=store.get('songPrefs',{});p[S.song.key]={level:+$('level').value,hands:$('hands').value};store.set('songPrefs',p);}
@@ -1336,7 +1375,7 @@ function allSongs(){
 }
 function renderShelves(){
   const box=$('shelves');box.innerHTML='';
-  const items=[['pop','Pop-style picks','pop'],['mine','My uploads ('+MINE.length+')','upload'],['fav','Favorites','heart'],['recent','Recently played','clock'],['all','All by genre','music']];
+  const items=[['xmas','Christmas','star'],['pop','Pop-style picks','pop'],['mine','My uploads ('+MINE.length+')','upload'],['fav','Favorites','heart'],['recent','Recently played','clock'],['all','All by genre','music']];
   if(S.inst==='guitar') items.splice(1,0,['gtr','Guitar pieces','guitar']);
   for(const [id,label,ic] of items){const b=document.createElement('button');b.className='chip'+(shelf===id?' on':'');b.innerHTML=ICON(ic)+label;b.onclick=()=>{shelf=id;store.set('shelf',id);renderShelves();songList();};box.append(b);}
   const lv=$('levels');lv.innerHTML='';
@@ -1356,6 +1395,7 @@ function songList(){
     const page=()=>{list.slice(shown,shown+60).forEach(s=>card(grid,s,open(s)));shown+=60;more.style.display=shown<list.length?'':'none';more.textContent='Show more ('+(list.length-shown)+' left)';};
     more.onclick=page;box.append(more);page();
   };
+  if(!q&&shelf==='xmas'){const list=all.filter(s=>s.genre==='Christmas').sort((a,b)=>(!!b.builtIn-!!a.builtIn)||(RANK[a.level]??4)-(RANK[b.level]??4)||a.title.localeCompare(b.title));flat(list,list.length+' Christmas carols and songs, all public domain or openly licensed');return;}
   if(!q&&shelf==='mine'){const ub=document.createElement('button');ub.innerHTML=ICON('upload')+'Upload MIDI files or .zip';ub.style.marginTop='4px';ub.onclick=()=>$('file').click();box.append(ub);const list=MINE.slice().sort((a,b)=>a.title.localeCompare(b.title)).filter(s=>levelFilter==='All'||s.level===levelFilter);flat(list,list.length?list.length+' songs you uploaded':'No uploads yet. Use “Upload MIDI files or .zip” further down this page.');return;}
   if(!q&&shelf==='fav'){const f=store.get('favs',[]);const list=all.filter(s=>f.includes(s.key));flat(list,list.length?list.length+' favorites':'No favorites yet. Tap the heart on any song.');return;}
   if(!q&&shelf==='recent'){const r=store.get('recent',[]);const list=r.map(k=>all.find(s=>s.key===k)).filter(Boolean);flat(list,list.length?'Most recent first':'Nothing played yet.');return;}
@@ -1364,7 +1404,7 @@ function songList(){
   $('songCount').textContent=all.length+' songs'+(q?' found':'');
   if(S.inst==='guitar') all.sort((a,b)=>(b.inst==='guitar')-(a.inst==='guitar'));
   const genres=[...new Set(all.map(s=>s.genre||'Other'))];
-  const order=['Guitar chord songs','My songs','Kids','Holiday','Folk and hymns','Ragtime & jazz','Songs & ballads','Folk','Hymns & holiday','Dances & waltzes','Marches','Favorites','Classical','Baroque','Romantic','Modern','Renaissance','Technique & studies','Practice loops','Other'];
+  const order=['Christmas','Guitar chord songs','My songs','Kids','Holiday','Folk and hymns','Ragtime & jazz','Songs & ballads','Folk','Hymns & holiday','Dances & waltzes','Marches','Favorites','Classical','Baroque','Romantic','Modern','Renaissance','Technique & studies','Practice loops','Other'];
   genres.sort((a,b)=>(order.indexOf(a)+99)%120-(order.indexOf(b)+99)%120);
   for(const genre of genres){
     const list=all.filter(s=>(s.genre||'Other')===genre).sort((a,b)=>(RANK[a.level]??4)-(RANK[b.level]??4)||a.title.localeCompare(b.title));
@@ -1444,6 +1484,14 @@ $('file').onchange=async e=>{await importFiles(e.target.files);e.target.value=''
 $('folder').onchange=async e=>{await importFiles(e.target.files);e.target.value='';};
 (function(){const d=$('drop');['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over');}));['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over');}));d.addEventListener('drop',e=>importFiles(e.dataTransfer.files));})();
 $('mySearch').oninput=renderMyList;
+$('dedupe').onclick=async()=>{
+  const keepT=new Map(),keepF=new Set(),gone=[];
+  for(const s of MINE.slice().sort((a,b)=>(a.added||0)-(b.added||0))){const nt=normTitle(s.title),fp=fingerprint(s.notes);if((nt&&keepT.has(nt))||keepF.has(fp)){gone.push(s.title);continue;}keepT.set(nt,1);keepF.add(fp);}
+  for(const t of gone) await idb.del(t);
+  store.set('mySongs',store.get('mySongs',[]).filter(x=>!gone.includes(x.title)));
+  MINE=MINE.filter(x=>!gone.includes(x.title));renderMyList();songList();renderShelves();
+  $('fileMsg').textContent=gone.length?'Removed '+gone.length+' duplicate'+(gone.length===1?'':'s')+'.':'No duplicates found.';
+};
 $('manage').addEventListener('toggle',()=>{if($('manage').open)renderMyList();});
 $('delAll').onclick=async()=>{const b=$('delAll');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete all '+MINE.length;setTimeout(()=>{b.dataset.sure='';b.textContent='Delete all uploads';},3000);return;}
   await idb.clear();store.set('mySongs',[]);MINE=[];b.dataset.sure='';b.textContent='Delete all uploads';renderMyList();songList();$('fileMsg').textContent='All uploads deleted.';};
@@ -1459,7 +1507,7 @@ $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value='';};
 $('showCredits').onclick=()=>{
   const c=$('credits');
-  c.innerHTML=LIB.map(s=>'<div>'+esc(s.title)+' – '+esc(s.composer)+' · <i>'+esc(s.lib.lic)+'</i>'+(s.lib.by?' · typeset by '+esc(s.lib.by):'')+(s.lib.u?' · <a target="_blank" rel="noopener" href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id='+s.lib.u+'">source</a>':'')+'</div>').join('');
+  c.innerHTML=LIB.map(s=>'<div>'+esc(s.title)+' – '+esc(s.composer)+' · <i>'+esc(s.lib.lic)+'</i>'+(s.lib.by&&s.lib.src!=='openscore'?' · typeset by '+esc(s.lib.by):'')+(s.lib.u?' · <a target="_blank" rel="noopener" href="https://www.mutopiaproject.org/cgibin/piece-info.cgi?id='+s.lib.u+'">source</a>':'')+'</div>').join('');
   $('showCredits').style.display='none';
 };
 addEventListener('resize',()=>{if(S.song&&currentView==='player')resize();});

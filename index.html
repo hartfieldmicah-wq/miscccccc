@@ -198,6 +198,12 @@ details[open]>summary:after{transform:rotate(225deg)}
 #restart span{display:none}
 #toolsBtn,#micBtn2{display:none}
 #micBtn2.on{background:var(--bad);color:#fff}
+.micLive{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px 10px;min-height:40px;font-variant-numeric:tabular-nums}
+.micLive .lvl{width:34px;height:8px;border-radius:4px;background:var(--line2);overflow:hidden}
+.micLive .lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .06s}
+.micLive b{min-width:2.2em;color:var(--you);font-size:1rem}
+.micLive small{color:var(--dim);font-size:.72rem;min-width:3.6em}
+.micCta{margin-top:8px}
 .seg .sm{display:none}
 #plPanel{order:2;margin:4px 0 8px}
 #drawer{display:contents}
@@ -258,7 +264,7 @@ body.light #board{background:#2a2c3a}
   #micBtn{padding:6px 10px;min-width:44px}
   #heard{padding:4px 8px;min-width:0}
   #heard b{min-width:1.6em}
-  body:not(.inplayer) #heard{display:none}
+  #heard{display:none!important}
   .brand img{width:30px;height:30px}
   #heardCents{font-size:.72rem}
   main{padding-left:12px;padding-right:12px}
@@ -468,6 +474,7 @@ body.light #board{background:#2a2c3a}
         <button id="restart" class="icon ghost" aria-label="Restart"><svg class="i"><use href="#i-restart" xlink:href="#i-restart"/></svg><span>Restart</span></button>
         <button id="plBtn" class="icon ghost" aria-label="Add to a playlist"><svg class="i"><use href="#i-list" xlink:href="#i-list"/></svg></button>
         <button id="favBtn" class="icon ghost" aria-label="Favorite"><svg class="i"><use href="#i-heart" xlink:href="#i-heart"/></svg></button>
+        <div id="micLive" class="micLive" style="display:none" title="What the mic hears"><span class="lvl"><i></i></span><b></b><small></small></div>
         <button id="micBtn2" class="icon ghost" aria-label="Microphone"><svg class="i"><use href="#i-micoff" xlink:href="#i-micoff"/></svg></button>
         <button id="toolsBtn" class="icon ghost" aria-label="Practice tools"><svg class="i"><use href="#i-sliders" xlink:href="#i-sliders"/></svg></button>
       </div>
@@ -1677,7 +1684,7 @@ function audio(){
   return ac;
 }
 /* iPhone/iPad only allow sound after a touch: unlock on the first one */
-function unlockAudio(){const a=audio();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}
+function unlockAudio(){if(!mic)setSession('playback');const a=audio();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);}catch(e){}}
 ['pointerdown','touchend','mousedown','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{once:true,passive:true}));
 const freq=m=>440*Math.pow(2,(m-69)/12);
 let voices=[];
@@ -1774,8 +1781,9 @@ function detectPitch(buf,sr,W=2048){
     let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+lag];s+=x*x}
     sum+=s;d[lag]=sum?s*lag/sum:1;
   }
+  let best=-1,bv=1;for(let lag=Math.max(2,minLag);lag<maxLag;lag++)if(d[lag]<bv){bv=d[lag];best=lag;}
   for(let lag=Math.max(2,minLag);lag<maxLag;lag++){
-    if(d[lag]<.15){
+    if(d[lag]<.2||(lag===best&&bv<.35)){
       while(lag+1<maxLag&&d[lag+1]<d[lag])lag++;
       const a=d[lag-1],b=d[lag],c=d[lag+1],den=a-2*b+c;
       return sr/(lag+(den?(a-c)/(2*den):0));
@@ -1814,76 +1822,159 @@ function hearsChord(ch,name){
 const sensToThr=s=>0.0025*Math.pow(40,(100-s)/100); /* slider 100 = very sensitive */
 
 let mic=null;
+/* iPhone: keep sound playing with the silent switch on, and use a recording-friendly session while the mic is on */
+function setSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t;}catch(e){}}
 async function startMic(){
   if(mic) return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('This browser can’t use the microphone. On iPhone, open the app in Safari from its https:// web address.');toast('Microphone not available');return false;}
   try{
+    setSession('play-and-record');
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
     const a=audio();
-    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const an=a.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=.2;
-    const src=a.createMediaStreamSource(stream);src.connect(an);
-    mic={stream,src,an,wave:new Float32Array(an.fftSize),db:new Float32Array(an.frequencyBinCount),last:0,cand:0,count:0,cur:0,onset:false,hist:[],rms:0,live:null,liveAt:0,setAt:0};
+    if(a.state!=='running'){try{await a.resume();}catch(e){}}
+    const an=a.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;
+    const src=a.createMediaStreamSource(stream);
+    /* Safari only runs nodes that lead to the speakers: route the mic through a silent gain so the analyser gets data */
+    const mute=a.createGain();mute.gain.value=0;src.connect(an);an.connect(mute);mute.connect(a.destination);
+    mic={stream,src,an,mute,wave:new Float32Array(an.fftSize),db:new Float32Array(an.frequencyBinCount),last:0,cand:0,count:0,cur:0,onset:false,hist:[],rms:0,liveAt:0,floor:0.002,onsetAt:0,gotThisOnset:false,base:new Map(),recent:new Map(),wrongAt:0,hz:0,frames:0,silentFrames:0};
+    stream.getAudioTracks().forEach(t=>t.onended=()=>{if(mic&&mic.stream===stream){stopMic();toast('The microphone was turned off by the phone. Tap the mic button to turn it back on.');}});
+    SET.micWanted=true;saveSet();
     micUi();return true;
   }catch(e){
-    say('Could not use the microphone. Open the app from its https:// web address and tap Allow. You can still tap the keys on screen.');
+    setSession('playback');
+    const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+    say(denied?'The microphone is blocked. On iPhone: Settings › Safari › Microphone › Allow (or tap “aA” in the address bar › Website Settings › Microphone › Allow), then tap the mic button again.':'Could not start the microphone ('+esc(e&&e.name||'error')+'). Open the app from its https:// web address and tap Allow.');
     toast('Microphone not available');return false;
   }
 }
-function stopMic(){if(!mic)return;mic.stream.getTracks().forEach(t=>t.stop());try{mic.src.disconnect()}catch(e){}mic=null;micUi();}
-function micUi(){const b=$('micBtn');b.className=mic?'on':'';b.innerHTML=ICON(mic?'mic':'micoff')+'<span>'+(mic?'Mic on':'Mic off')+'</span>';const c=$('micBtn2');if(c){c.className='icon ghost'+(mic?' on':'');c.innerHTML=ICON(mic?'mic':'micoff');}}
-async function toggleMic(){if(mic)stopMic();else await startMic();}
+function stopMic(user){if(!mic)return;mic.stream.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.an.disconnect();mic.mute.disconnect();}catch(e){}mic=null;setSession('playback');if(user){SET.micWanted=false;saveSet();}micUi();micLive(null);}
+function micUi(){const b=$('micBtn');b.className=mic?'on':'';b.innerHTML=ICON(mic?'mic':'micoff')+'<span>'+(mic?'Mic on':'Mic off')+'</span>';const c=$('micBtn2');if(c){c.className='icon ghost'+(mic?' on':'');c.innerHTML=ICON(mic?'mic':'micoff');}
+  const lv=$('micLive');if(lv)lv.style.display=mic?'':'none';document.querySelectorAll('[data-mic]').forEach(x=>x.style.display=mic?'none':'');}
+async function toggleMic(){audio();if(mic)stopMic(true);else{const ok=await startMic();if(ok&&currentView==='player'&&S.song)restart();}}
+/* the phone wakes the sound system back up after calls, Siri or switching apps */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{});});
 /* is this pitch just the app's own sound? */
 function isAppSound(m,now){
   if(now>appSound.until) return false;
   for(const [n,end] of appSound.notes){if(end<now){appSound.notes.delete(n);continue}if(n===m||Math.abs(n-m)===12||Math.abs(n-m)===19||Math.abs(n-m)===24)return true;}
   return false;
 }
+/* ---------- Hearing a real piano ----------
+   We know which notes the song wants next, so for each one we measure how strongly its own fundamental and
+   overtones are sounding in the spectrum (a real piano's overtones are slightly stretched, which is allowed for).
+   A wanted note counts when it is clearly present and has just been struck (it rose since the step began).
+   Pitch tracking (YIN) is still used for the tuner, the readout, and to notice wrong notes. */
+function magAt(db,binHz,f,tol){const c=f/binHz,w=Math.max(1.2,c*tol);let m=-200;for(let i=Math.max(1,Math.floor(c-w));i<=Math.ceil(c+w)&&i<db.length;i++)if(db[i]>m)m=db[i];return Math.pow(10,m/20);}
+function noteSal(db,binHz,midi){
+  const f=440*Math.pow(2,(midi-69)/12);let s=0;const W=[1,.9,.75,.6,.45,.35];
+  for(let h=1;h<=6;h++){const fh=f*h*Math.sqrt(1+.0003*h*h);if(fh>5000)break;s+=W[h-1]*magAt(db,binHz,fh,.018);}
+  return s;
+}
+function bandNoise(db,binHz){const a=[];for(let i=Math.floor(60/binHz);i<Math.floor(4000/binHz);i+=3)a.push(db[i]);a.sort((x,y)=>x-y);return Math.pow(10,a[Math.floor(a.length*.5)]/20);}
+/* is this note really there, and not just its neighbour key or the octave below? */
+function notePresent(db,binHz,midi,noise,wanted){
+  const s=noteSal(db,binHz,midi);if(s<noise*9)return 0;
+  const nb=Math.max(noteSal(db,binHz,midi-1),noteSal(db,binHz,midi+1));if(s<nb*1.25)return 0;
+  if(!wanted.has(midi-12)){const f=440*Math.pow(2,(midi-69)/12),fund=magAt(db,binHz,f,.018),lo=magAt(db,binHz,f/2,.018),lo3=magAt(db,binHz,f*1.5,.018);if(lo>fund*.5&&lo3>fund*.35&&midi>40)return 0;}
+  return s;
+}
+function micTargets(){
+  if(!S.song||currentView!=='player'||S.mode==='listen'||S.done)return [];
+  if(S.mode==='practice')return S.waiting?S.waiting.slice():[];
+  const sp=speed(),lat=.12,win=.55*Math.max(1,1/sp);
+  return S.notes.filter(n=>!n.state&&Math.abs(n.t-(S.time-lat*sp))<win);
+}
 function listen(now){
-  if(!mic||!ac||now-mic.last<30) return;
+  if(!mic||!ac||now-mic.last<25) return;
   mic.last=now;
   const an=mic.an;an.getFloatTimeDomainData(mic.wave);
   const tail=mic.wave.subarray(mic.wave.length-4096);
   let e=0;for(let i=2048;i<4096;i++)e+=tail[i]*tail[i];e=Math.sqrt(e/2048);
-  mic.rms=e;
-  const thr=sensToThr(SET.sens);
-  /* a new strike = the level jumps up after a dip (so repeated notes count every time) */
+  mic.rms=e;mic.frames++;
+  if(e===0){mic.silentFrames++;if(mic.silentFrames===80){if(ac.state!=='running')ac.resume().catch(()=>{});micLive({warn:'No sound is reaching the app. Tap the mic button off and on.'});}}else mic.silentFrames=0;
+  /* quiet-room level, followed slowly, so the app adapts to the room and to the phone's mic */
+  (mic.lv=mic.lv||[]).push(e);if(mic.lv.length>200)mic.lv.shift();
+  if(mic.frames%10===0){const so=mic.lv.slice().sort((x,y)=>x-y);mic.floor=so[Math.floor(so.length*.1)]||mic.floor;}
+  const thr=Math.min(sensToThr(SET.sens),Math.max(mic.floor*2.5,0.0012));
+  mic.thr=thr;const thrLo=Math.min(thr,Math.max(mic.floor*1.4,0.0008));
   const recentMin=Math.min(...mic.hist.slice(-4),1);
   mic.hist.push(e);if(mic.hist.length>12)mic.hist.shift();
-  /* re-arm only after the sound has died down a bit since the last counted note */
   mic.peak=Math.max(mic.peak||0,e);
-  if(e<mic.peak*.55||e<thr) mic.armed=true;
-  if(mic.armed&&e>thr&&e>recentMin*1.5&&e-recentMin>thr*.5){mic.onset=true;mic.onsetAt=now;}
-  if(e<thr){mic.count=0;mic.cur=0;mic.peak=0;if(now-mic.liveAt>500)showHeard(null);return;}
+  if(e<mic.peak*.6||e<thr) mic.armed=true;
+  if(mic.armed&&e>thr&&e>recentMin*1.35&&e-recentMin>thr*.35&&now-(mic.lastOn||0)>220){mic.lastOn=now;mic.onset=true;mic.onsetAt=now;if(window.__micDebug)window.__micDebug.push(['onset',Math.round(now),+e.toFixed(4),+thr.toFixed(4)]);mic.armed=false;mic.peak=e;mic.gotThisOnset=false;mic.yinCand=null;mic.yinN=0;}
   const view=currentView;
-  /* chords: guitar chord songs, and two-hand groups on piano */
-  const need=S.song&&view==='player'&&S.mode!=='listen'?(S.mode==='practice'?S.waiting:null):null;
-  if(S.song&&S.song.chords&&view==='player'){
-    const c=need&&need[0]||(S.mode==='play'?S.notes.find(n=>!n.state&&Math.abs(n.t-S.time)<1.2):null);
+  if(view==='player'&&S.song&&!S.song.chords){
+    an.getFloatFrequencyData(mic.db);mic.dbFresh=true;
+    const binHz=ac.sampleRate/an.fftSize,i0=Math.floor(60/binHz),i1=Math.floor(4000/binHz),n=i1-i0;
+    const cur=new Float32Array(n);for(let i=0;i<n;i++)cur[i]=Math.pow(10,mic.db[i0+i]/20);
+    (mic.spec=mic.spec||[]).push(cur);if(mic.spec.length>5)mic.spec.shift();
+    const old=mic.spec[0];let up=0,tot=0;for(let i=0;i<n;i++){const d=cur[i]-old[i];if(d>0)up+=d;tot+=old[i];}
+    const flux=tot?up/tot:0;mic.flux=flux;
+    if(flux>.5&&e>thrLo&&now-(mic.lastOn||0)>220){mic.lastOn=now;mic.onset=true;mic.onsetAt=now;mic.armed=false;mic.peak=e;mic.gotThisOnset=false;mic.yinCand=null;mic.yinN=0;if(window.__micDebug)window.__micDebug.push(['flux',Math.round(now),+flux.toFixed(2)]);}
+  }else mic.dbFresh=false;
+  let f=null;if(e>thr*.7)f=detectPitch(tail,ac.sampleRate);
+  mic.hz=f||0;
+  const exact=f?69+12*Math.log2(f/440):null,m=f?Math.round(exact):null;
+  micLive({e,thr,f,m});
+  if(e<thrLo||(e<thr&&view!=='player')){mic.count=0;mic.cur=0;if(now-mic.liveAt>500)showHeard(null);
+    /* the targets' running minimum keeps falling while it's quiet, which lets a re-struck note count */
+    if(e<thr*.6)for(const [k,v] of mic.base)mic.base.set(k,v*.8);
+    if(view!=='player')return;}
+  if(f){const cents=Math.round((exact-m)*100);const own=isAppSound(m,now);showHeard(m,cents,own);
+    if(view==='tuner'){tunerShow(f,exact);return;}
+    if(view==='check'){$('checkNote').textContent=nameOf(m)+' · '+Math.round(f)+' Hz'+(own?' (app)':'');return;}}
+  else if(view!=='player')return;
+  if(view!=='player'||!S.song||S.mode==='listen')return;
+  /* guitar chord songs: compare the notes sounding with the chord shape */
+  if(S.song.chords){
+    if(e<thr)return;
+    const c=S.mode==='practice'?(S.waiting&&S.waiting[0]):S.notes.find(n=>!n.state&&Math.abs(n.t-S.time)<1.2);
     if(!c) return;
     an.getFloatFrequencyData(mic.db);
     const ch=chromaOf(mic.db,ac.sampleRate,an.fftSize);
     const capo=S.song.capo||0;const chs=capo?ch.map((_,p)=>ch[(p+capo)%12]):ch;
-    if(mic.onset&&hearsChord(chs,c.c)) mic.chordFrames=(mic.chordFrames||0)+1; else mic.chordFrames=0;
-    if(mic.chordFrames>=3){mic.onset=false;mic.armed=false;mic.peak=e;mic.chordFrames=0;hitChord();}
-    showHeard(null,'chord');
-    return;
+    if(now-mic.onsetAt<900&&hearsChord(chs,c.c)) mic.chordFrames=(mic.chordFrames||0)+1; else mic.chordFrames=0;
+    if(mic.chordFrames>=2){mic.onsetAt=0;mic.chordFrames=0;hitChord();}
+    showHeard(null,'chord');return;
   }
-  if(need&&need.length>1&&!SET.any&&mic.onset&&now-(mic.onsetAt||0)<600){
-    an.getFloatFrequencyData(mic.db);
-    const ch=chromaOf(mic.db,ac.sampleRate,an.fftSize);
-    if(hearsSet(ch,need.map(n=>n.m))){mic.groupFrames=(mic.groupFrames||0)+1;if(mic.groupFrames>=2){mic.groupFrames=0;mic.onset=false;mic.armed=false;mic.peak=e;mic.cur=0;clearGroup('mic');return;}}
-    else mic.groupFrames=0;
+  const tg=micTargets();if(!tg.length)return;
+  if(!mic.dbFresh)an.getFloatFrequencyData(mic.db);
+  const binHz=ac.sampleRate/an.fftSize,noise=bandNoise(mic.db,binHz);
+  const wanted=new Set(tg.map(n=>n.m));
+  /* forget baselines of notes no longer wanted */
+  for(const k of [...mic.base.keys()])if(!wanted.has(k))mic.base.delete(k);
+  const fresh=now-mic.onsetAt<450;const onsetNow=mic.onsetAt;let matched=0;
+  for(const n of tg){
+    const sal=e>=thrLo?notePresent(mic.db,binHz,n.m,noise,wanted):0;
+    const raw=noteSal(mic.db,binHz,n.m);
+    if(!mic.base.has(n.m)){mic.base.set(n.m,raw);if(!fresh)continue;}
+    const base=mic.base.get(n.m),sinceHit=now-(mic.recent.get(n.m)||-1e9);
+    if(sinceHit<350&&!(fresh&&mic.onsetAt>mic.recent.get(n.m))){mic.base.set(n.m,Math.max(base,raw));continue;}
+    if(sal&&(fresh||sal>base*2.2)){
+      if(isAppSound(n.m,now))continue;
+      if(S.mode==='practice'&&(!S.waiting||!S.waiting.includes(n)))break;
+      matched++;mic.base.set(n.m,raw*4);mic.gotThisOnset=true;mic.liveAt=now;mic.onsetAt=0;mic.recent.set(n.m,now);
+      if(window.__micDebug)window.__micDebug.push(['hit',Math.round(now),n.m,+(sal/noise).toFixed(1),fresh]);
+      showHeard(n.m,0,false);heard(n.m,'mic');
+    }else mic.base.set(n.m,Math.min(base,raw));
   }
-  const f=detectPitch(tail,ac.sampleRate);
-  if(!f){mic.count=0;return;}
-  const exact=69+12*Math.log2(f/440),m=Math.round(exact),cents=Math.round((exact-m)*100);
-  const own=isAppSound(m,now);
-  showHeard(m,cents,own);
-  if(view==='tuner'){tunerShow(f,exact);return;}
-  if(view==='check'){$('checkNote').textContent=nameOf(m)+(own?' (app)':'');return;}
-  if(own) return;
-  if(!mic.onset&&e<mic.peak*.3) return; /* fading tail of the last note: don't judge it */
-  if(m===mic.cand)mic.count++;else{mic.cand=m;mic.count=1;}
-  if(mic.count>=2&&(m!==mic.cur||mic.onset)){mic.cur=m;mic.onset=false;mic.armed=false;mic.peak=e;heard(m,'mic');}
+  /* a clearly different note right after a strike = wrong note (practice mode shows what you played) */
+  if(!matched&&f&&e>thr&&now-mic.onsetAt<600&&!mic.gotThisOnset&&!isAppSound(m,now)){
+    const pcs=new Set(tg.map(n=>((n.m%12)+12)%12));
+    const ringing=[...mic.recent].some(([k,t])=>now-t<2000&&(k-m)%12===0);
+    if(!pcs.has(((m%12)+12)%12)&&!ringing){if(mic.yinCand===m)mic.yinN++;else{mic.yinCand=m;mic.yinN=1;}
+      if(mic.yinN>=4&&now-mic.wrongAt>700){if(window.__micDebug)window.__micDebug.push(['wrong',Math.round(now),m,tg.map(n=>n.m).join('+')]);mic.wrongAt=now;mic.gotThisOnset=true;heard(m,'mic');}}
+  }
+}
+/* live readout in the player: level bar, what the mic hears, and its frequency */
+function micLive(o){
+  const el=$('micLive');if(!el)return;
+  if(!o){el.querySelector('i').style.width='0';el.querySelector('b').textContent='';el.querySelector('small').textContent='';return;}
+  if(o.warn){el.querySelector('small').textContent='no sound';el.title=o.warn;toast(o.warn);return;}
+  const pct=Math.min(100,Math.round(100*Math.sqrt(o.e/(o.thr*8))));
+  const bar=el.querySelector('i');bar.style.width=pct+'%';bar.style.background=o.e>o.thr?'var(--ok)':'var(--dim)';
+  if(o.f&&o.e>o.thr*.7){el.querySelector('b').textContent=nameOf(o.m);el.querySelector('small').textContent=Math.round(o.f)+' Hz';el._t=performance.now();}
+  else if(performance.now()-(el._t||0)>700){el.querySelector('b').textContent='';el.querySelector('small').textContent=o.e>o.thr?'listening':'quiet';}
 }
 function showHeard(m,cents,own){
   const el=$('heard');
@@ -2040,7 +2131,8 @@ function restart(){
   if(S.mode==='practice'){if(S.loopA!=null)S.idx=Math.max(0,S.groups.findIndex(g=>g[0].t>=S.loopA-.01));nextWait();}
   const tip=S.song.tip?esc(S.song.tip)+'<br>':'';
   const how={listen:'Watch the lights and listen.',practice:'Play the lit '+(S.song.chords?'chord':'note')+'. The song waits for you.',play:'Get ready'+(SET.count?' (4 clicks)':'')+', then play along in time.'}[S.mode];
-  say(tip+how+(S.mode!=='listen'&&!mic?' <br><small>Turn on the mic, or tap the '+(S.song.chords?'fretboard':S.inst==='piano'?'keys':'frets')+'.</small>':''));
+  say(tip+how+(S.mode!=='listen'&&!mic?'<br><button class="small primary micCta" data-mic>'+ICON('mic')+'Play on my real '+(S.inst==='piano'?'piano':'guitar')+' (turn on the mic)</button> <small>or tap the '+(S.song.chords?'fretboard':S.inst==='piano'?'keys':'frets')+' on screen</small>':''));
+  if(!mic&&SET.micWanted&&S.mode!=='listen')startMic();
   loopUi();
   S.startedAt=performance.now();
 }
@@ -2091,7 +2183,7 @@ function heard(m,src){
     if(S.waiting.length&&src==='mic') say('<span class="big" style="color:var(--ok)">'+ICON('check')+' '+nameOf(m)+'</span> – now also <b>'+S.waiting.map(n=>nameOf(n.m)).join(' + ')+'</b>');
     if(!S.waiting.length) advance();
   }else if(S.mode==='play'){
-    const n=S.notes.find(n=>!n.state&&same(n)&&Math.abs(n.t-S.time)<.35*Math.max(1,1/speed()));
+    const n=S.notes.find(n=>!n.state&&same(n)&&Math.abs(n.t-(src==='mic'?S.time-.12*speed():S.time))<(src==='mic'?.55:.35)*Math.max(1,1/speed()));
     if(n){n.state=1;S.hit++;say('<span class="big" style="color:var(--ok)">'+ICON('check')+' '+nameOf(n.m)+'</span>');}
     else{S.wrong++;(S.missT=S.missT||[]).push(S.time);}
   }
@@ -2320,7 +2412,7 @@ function frame(now){
         if(S.lastClickBeat!==b&&Math.floor(before/S.beat+1e-6)!==b){S.lastClickBeat=b;if(SET.metro||(SET.count&&S.time<0))click(((b%4)+4)%4===0);}
       }
       if(S.mode==='listen') for(const n of S.notes) if(n.t>before&&n.t<=S.time) sound({...n,d:n.d/sp});
-      if(S.mode==='play') for(const n of S.notes) if(!n.state&&n.t<S.time-.4*Math.max(1,1/sp)){n.state=-1;S.passMiss++;(S.missT=S.missT||[]).push(n.t);}
+      if(S.mode==='play') for(const n of S.notes) if(!n.state&&n.t<S.time-(mic?.6:.4)*Math.max(1,1/sp)){n.state=-1;S.passMiss++;(S.missT=S.missT||[]).push(n.t);}
       if(S.loopB!=null&&S.time>=S.loopB) loopBack();
       else if(S.time>S.end+.5) finish();
     }
@@ -2782,6 +2874,7 @@ $('tabGuitar').onclick=()=>pick('guitar');
 $('back').onclick=home;
 let searchT=0;$('search').oninput=()=>{clearTimeout(searchT);searchT=setTimeout(songList,140);};
 $('micBtn').onclick=toggleMic;$('micBtn2').onclick=toggleMic;
+$('msg').addEventListener('click',e=>{if(e.target.closest('[data-mic]'))toggleMic();});
 $('restart').onclick=()=>{audio();restart();};
 $('hands').onchange=()=>{savePrefs();restart();};
 $('level').onchange=()=>{$('levelQ').value=$('level').value;savePrefs();restart();};
@@ -3076,7 +3169,7 @@ $('setGoal').onchange=()=>{SET.goal=+$('setGoal').value;saveSet();goalMe();goalH
 $('setAutoFix').checked=SET.autoFix!==false;
 $('setAutoFix').onchange=()=>{SET.autoFix=$('setAutoFix').checked;saveSet();};
 renderChordLib();
-window.__app={fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
+window.__app={get mic(){return mic},startMic,noteSal,fingersFor,chordSvg,hardestPart,startFix,PL,playList,goalTick,S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home,COURSES,CHORDS,openLesson,allLessons,setInst:i=>{S.inst=i;}};
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;
 window.__pianoState=()=>PIANO.state+':'+PIANO.bufs.size;window.__guitarState=()=>GUITAR.state+':'+GUITAR.bufs.size;
 window.__hc=(ch,c)=>hearsChord(ch,c);window.__mine=()=>MINE;window.__cleanTitle=cleanTitle;

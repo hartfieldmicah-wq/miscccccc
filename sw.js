@@ -2,7 +2,7 @@
    The first visit saves the app, the song list, the sounds and the icons on this device. Song packs are saved
    the first time you open a song from them (or all at once with Me > Offline > Save all songs).
    The app page itself is checked online first, so updates still arrive; when offline the saved copy is used. */
-const CACHE='mmt-v8';
+const CACHE='mmt-v9';
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','songs/index.js','sounds/piano.js','sounds/guitar.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{}))))

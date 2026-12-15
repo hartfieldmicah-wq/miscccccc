@@ -104,6 +104,8 @@ canvas{display:block;width:100%;background:#0b0c13}
 .mylist{max-height:50vh;overflow:auto;margin-top:8px}
 .myrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .myrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.myrow small{font-size:.78em}
+.myrow .renin{flex:1;min-width:0;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card,#fff);color:inherit}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--dim);margin:8px 0}
 .drop.over{border-color:var(--you);color:var(--text)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;z-index:9;display:none;max-width:90vw}
@@ -324,6 +326,7 @@ canvas{display:block;width:100%;background:#0b0c13}
       <p class="hint"><label><input type="checkbox" id="setAny"> Chords: any one correct note counts (off: all notes of a chord or two-hand group are needed)</label></p>
       <p class="hint">How chords are heard: the mic checks that every note name of the chord is sounding. Telling octaves apart inside a chord isn't reliable with a phone mic, so chords are checked by note name. Single notes are checked by exact pitch and octave, within half a semitone (50 cents).</p>
       <p class="hint"><label><input type="checkbox" id="setNames" checked> Show note names on keys</label></p>
+      <p class="hint"><label><input type="checkbox" id="setGrand" checked> Grand piano sound (real recordings of a concert grand). Turn off for the simple built-in tone.</label></p>
     </div>
     <div class="panel">
       <b>Backup</b>
@@ -337,7 +340,8 @@ canvas{display:block;width:100%;background:#0b0c13}
     </div>
     <div class="panel">
       <b>Credits and licences</b>
-      <p class="hint">Every library song comes from the Mutopia Project (mutopiaproject.org), whose note files are public domain or under Creative Commons licences that allow free use. Each song below shows its licence and the person who typeset it.</p>
+      <p class="hint">Every library song comes from the Mutopia Project (mutopiaproject.org), whose note files are public domain or under Creative Commons licences that allow free use. Each song below shows its licence and the person who typeset it. Some songs are from OpenScore Lieder (CC0, public domain).</p>
+      <p class="hint">Grand piano sound: Salamander Grand Piano V3 by Alexander Holm, a recorded Yamaha C5 grand, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0). The recordings were shortened and made mono to keep the app small.</p>
       <button id="showCredits"><svg class="i"><use href="#i-info" xlink:href="#i-info"/></svg>Show all credits</button>
       <div class="credits" id="credits"></div>
     </div>
@@ -528,7 +532,8 @@ function readMidi(buf){
   if(str(4)!=='MThd') throw new Error('Not a MIDI file');
   const hlen=num(4);num(2);const tracks=num(2),div=num(2);p=8+hlen;
   if(div&0x8000) throw new Error('This MIDI timing type is not supported');
-  const tempos=[{tick:0,us:500000}],raw=[];
+  const tempos=[{tick:0,us:500000}],raw=[],meta=[];
+  const txt=(a,z,keep)=>{const u=b.subarray(a,z);let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(u);}catch(e){t=Array.from(u,c=>String.fromCharCode(c)).join('');}t=t.replace(/[\u0000-\u001f]+/g,' ');return keep?t:t.trim();};
   for(let tr=0;tr<tracks&&p<b.length;tr++){
     const id=str(4),len=num(4),end=p+len;
     if(id!=='MTrk'){p=end;continue}
@@ -536,7 +541,7 @@ function readMidi(buf){
     while(p<end){
       tick+=vlq();
       if(b[p]&128) status=b[p++];
-      if(status===255){const type=b[p++],n=vlq();if(type===81)tempos.push({tick,us:(b[p]<<16)|(b[p+1]<<8)|b[p+2]});p+=n;}
+      if(status===255){const type=b[p++],n=vlq();if(type===81)tempos.push({tick,us:(b[p]<<16)|(b[p+1]<<8)|b[p+2]});else if(type>=1&&type<=5&&meta.length<400){const t=txt(p,p+n);if(t)meta.push({type,tr,tick,t:type===5?txt(p,p+n,1):t});}p+=n;}
       else if(status===240||status===247){const n=vlq();p+=n;}
       else{
         const kind=status&0xf0,ch=status&15,a=b[p++],v=(kind===192||kind===208)?0:b[p++];
@@ -556,7 +561,38 @@ function readMidi(buf){
   used.sort((a,b)=>avg(b)-avg(a));
   raw.sort((a,b)=>a.start-b.start);
   const t0=secs(raw[0].start);
-  return raw.map(n=>({m:n.m,t:secs(n.start)-t0,d:Math.max(.08,secs(n.end)-secs(n.start)),h:(used.length>1?n.tr===used[0]:n.m>=60)?'r':'l'}));
+  const out=raw.map(n=>({m:n.m,t:secs(n.start)-t0,d:Math.max(.08,secs(n.end)-secs(n.start)),h:(used.length>1?n.tr===used[0]:n.m>=60)?'r':'l'}));
+  out.meta=meta;return out;
+}
+/* ---------- Finding the real song name inside a MIDI file ----------
+   Many MIDI files have random file names (like 339399jdjd3w9r9d.mid) but keep the
+   song name, composer and copyright inside as "track name", "text" and "lyric" notes. */
+const GENERIC=/^(track|trk|staff|part|voice|melody|harmony|accomp\w*|chords?|rhythm|lead|solo|bass|drums?|drum kit|percussion|piano|grand piano|acoustic\b.*|bright\b.*|electric\b.*|e\.? ?piano.*|organ|strings?|string ensemble.*|guitar|nylon.*|steel.*|violin|viola|cello|flute|clarinet|oboe|bassoon|trumpet|trombone|horn|french horn|sax\w*|choir.*|vocals?|synth.*|pad.*|harp|bells?|celesta|glockenspiel|vibraphone|marimba|xylophone|music box|harpsichord|clavi\w*|tuba|timpani|pizzicato.*|tremolo.*|left hand|right hand|lh|rh|treble|soprano|alto|tenor|baritone|untitled|new song|song|title|sequence|sequenced by.*|tempo.*|time sig.*|key sig.*|control.*|conductor|meta.*|setup|system.*|general midi|gm|gs|xg|reset|init.*|copyright.*|\(c\).*|©.*|generated.*|created.*|made with.*|exported.*|converted.*|midi.*|instrument.*|channel.*|ch\.? ?\d*|program.*|default|noname|no name|empty|blank)\s*[#:.\-]?\s*\d*$/i;
+const JUNK=/(https?:|www\.|\.com|\.net|\.org|@|cakewalk|sonar|noteworthy|musescore|finale|sibelius|logic|cubase|garageband|anvil|guitar pro|powertracks|band.in.a.box|lilypond|rosegarden|fl studio|ableton|reaper|winjammer|midisoft|encore|harmony assistant)/i;
+function looksRandom(t){const x=String(t).replace(/\.(midi?|kar)$/i,'').trim();return !x||(/^[\w-]{6,}$/.test(x)&&!/[ _]/.test(x)&&/\d/.test(x)&&/[a-z]/i.test(x))||/^\d+$/.test(x)||/^untitled\b/i.test(x);}
+function goodName(t){t=String(t||'').replace(/\s+/g,' ').replace(/^["'“”\s]+|["'“”\s]+$/g,'').trim();if(t.length<2||t.length>70||!/[a-z]{2}/i.test(t)||GENERIC.test(t)||JUNK.test(t)||looksRandom(t))return '';return t;}
+function midiInfo(meta,fileName){
+  meta=meta||[];let title='',composer='',m;
+  /* Karaoke files: @T lines hold the title then the artist */
+  const kt=meta.filter(x=>x.type===1&&/^@T/.test(x.t)).map(x=>x.t.slice(2).trim()).filter(Boolean);
+  if(kt[0])title=goodName(kt[0]);if(kt[1])composer=kt[1];
+  const clean=meta.filter(x=>!/^[@\/\\]/.test(x.t)&&x.type!==4);
+  /* Song name: first track's name, then a text note near the start, then any other track name */
+  const tries=[...clean.filter(x=>x.type===3&&x.tr===0),...clean.filter(x=>x.type===1&&x.tick===0),...clean.filter(x=>x.type===1).slice(0,6),...clean.filter(x=>x.type===3&&x.tr!==0)];
+  for(const x of tries){if(title)break;let t=x.t;if((m=t.match(/^(?:title|song|name)\s*[:=-]\s*(.+)$/i)))t=m[1];
+    if((m=t.match(/^(.{2,60}?)\s+(?:by|-|–|—)\s+([A-Z][^,;()]{2,40})$/))&&goodName(m[1])){title=goodName(m[1]);if(!composer)composer=m[2].trim();break;}
+    title=goodName(t);}
+  /* Composer: an explicit "composer/music by/words by" note, or a name in the copyright line */
+  for(const x of clean){if(composer)break;if((m=x.t.match(/(?:composer|composed by|music by|written by|arranged by|arr\.|by)\s*[:=]?\s*([A-Z][A-Za-z.'\- ]{2,40})/i)))composer=m[1].trim();}
+  if(!composer){const c=clean.find(x=>x.type===2);if(c&&(m=c.t.replace(/(copyright|\(c\)|©|all rights reserved\.?|\d{4}(\s*[-–]\s*\d{4})?|[,.])/gi,' ').replace(/\s+/g,' ').trim())&&goodName(m)&&m.split(' ').length<=5)composer=m;}
+  /* Everything written inside the file (minus the lyric syllables), kept so search can find it */
+  const lyr=meta.filter(x=>x.type===5||(x.type===1&&/^[\/\\]/.test(x.t))).map(x=>x.t.replace(/^[\/\\]/,'')).join(meta.some(x=>x.type===5&&/ $/.test(x.t))?'':' ');
+  const seen=new Set(),info=[];for(const x of meta){if(x.type===5||/^[\/\\]/.test(x.t))continue;const t=x.t.replace(/^@[A-Z]/,'').trim();if(t&&!GENERIC.test(t)&&!/^untitled$/i.test(t)&&t!==title&&t!==composer&&!seen.has(t.toLowerCase())){seen.add(t.toLowerCase());info.push(t);}}
+  let text=info.join(' · ');if(lyr)text+=(text?' · ':'')+'Lyrics: '+lyr.replace(/\s+/g,' ');
+  const base=String(fileName||'').replace(/\.(midi?|kar)$/i,'').replace(/_+/g,' ').trim();
+  let untitled=false;
+  if(!title){if(base&&!looksRandom(base))title=base;else{title='Untitled – '+(base||'song');untitled=true;}}
+  return {title,composer:composer.slice(0,50),info:text.slice(0,600),untitled};
 }
 
 /* ---------- Reading .zip files (to upload many MIDI files at once) ---------- */
@@ -593,41 +629,82 @@ async function importFiles(files){
     if(/\.zip$/i.test(f.name)){try{msg.textContent='Opening '+f.name+'…';items=items.concat(await unzip(await f.arrayBuffer()));}catch(e){msg.textContent=f.name+': '+e.message;}}
     else if(/\.(mid|midi|kar)$/i.test(f.name)) items.push({name:f.name,file:f});
   }
-  let added=0,bad=0,dup=0,batch=[];const names=new Set(MINE.map(s=>s.title));
-  const seenT=new Set(MINE.map(s=>normTitle(s.title)).concat(LIB.map(s=>normTitle(s.title)),SONGS.map(s=>normTitle(s.title.replace(/ – .*$/,'')))));
-  const seenF=new Set(MINE.map(s=>fingerprint(s.notes)));
+  let added=0,bad=0,dup=0,fixed=0,batch=[];const names=new Set(MINE.map(s=>s.title));
+  /* A duplicate is a file with exactly the same notes as one you already uploaded (or as one earlier in this upload).
+     Two different arrangements that share a name are both kept. */
+  const seenF=new Map(MINE.map(s=>[fingerprint(s.notes),s]));
   for(let i=0;i<items.length;i++){
     const it=items[i];
     try{
-      const notes=readMidi(it.buf||await it.file.arrayBuffer());
-      let title=it.name.replace(/\.(midi?|kar)$/i,'').replace(/[_]+/g,' ').trim()||'Song';
-      const nt=normTitle(title),fp=fingerprint(notes);
-      if((nt&&seenT.has(nt))||seenF.has(fp)){dup++;throw 'dup';}
-      seenT.add(nt);seenF.add(fp);
-      let t=title,n=2;while(names.has(t)&&!MINE.some(x=>x.title===t&&x.notes.length===notes.length))t=title+' ('+(n++)+')';
+      const raw=readMidi(it.buf||await it.file.arrayBuffer());
+      const notes=raw.map(x=>({m:x.m,t:Math.round(x.t*1000)/1000,d:Math.round(x.d*1000)/1000,h:x.h}));
+      const inf=midiInfo(raw.meta,it.name),fp=fingerprint(notes);
+      if(seenF.has(fp)){dup++;
+        /* Already uploaded under a random name? Give it the real name found inside the file */
+        const old=seenF.get(fp);if(old&&old.title&&!inf.untitled&&looksRandom(old.title.replace(/^Untitled – /,''))&&old.title!==inf.title&&MINE.includes(old)){await renameMine(old.title,inf.title,inf);fixed++;}
+        throw 'dup';}
+      let t=inf.title,n=2;while(names.has(t))t=inf.title+' ('+(n++)+')';
       names.add(t);
-      const s={title:t,notes:notes.map(x=>({m:x.m,t:Math.round(x.t*1000)/1000,d:Math.round(x.d*1000)/1000,h:x.h})),added:Date.now()};
-      batch.push(s);MINE=MINE.filter(x=>x.title!==t).concat(mineObj(s));added++;
+      const s={title:t,notes,added:Date.now(),file:it.name};if(inf.composer)s.composer=inf.composer;if(inf.info)s.info=inf.info;
+      const mo=mineObj(s);seenF.set(fp,mo);
+      batch.push(s);MINE=MINE.filter(x=>x.title!==t).concat(mo);added++;
     }catch(e){if(e!=='dup')bad++;}
     if(batch.length>=50||i===items.length-1){if(batch.length&&!await idb.putMany(batch)){const all=store.get('mySongs',[]).concat(batch);if(!store.set('mySongs',all))S.unsaved=true;}batch=[];}
     meter.firstElementChild.style.width=Math.round(100*(i+1)/items.length)+'%';
     if(i%10===0){msg.textContent='Adding songs… '+(i+1)+' of '+items.length;await new Promise(r=>setTimeout(r,0));}
   }
   meter.style.display='none';
-  msg.textContent=items.length?('Added '+added+' song'+(added===1?'':'s')+' to your library'+(dup?'. Skipped '+dup+' duplicate'+(dup===1?'':'s')+' (already in the app or uploaded twice)':'')+(bad?'. '+bad+' file'+(bad===1?'':'s')+' could not be read (not a standard MIDI file)':'')+'.'+(S.unsaved?' This device is out of space, so some songs are only kept until you close the app.':'')):'No MIDI files found. Pick .mid files or a .zip that contains them.';
+  msg.textContent=items.length?('Added '+added+' song'+(added===1?'':'s')+' to your library'+(dup?'. Skipped '+dup+' duplicate'+(dup===1?'':'s')+' (same notes as a song you already have)':'')+(fixed?'. Gave '+fixed+' earlier upload'+(fixed===1?'':'s')+' its real name':'')+(bad?'. '+bad+' file'+(bad===1?'':'s')+' could not be read (not a standard MIDI file)':'')+'.'+(S.unsaved?' This device is out of space, so some songs are only kept until you close the app.':'')):'No MIDI files found. Pick .mid files or a .zip that contains them.';
+  if(fixed&&!added){renderMyList();songList();}
   if(added){shelf='mine';store.set('shelf','mine');renderShelves();songList();renderMyList();}
 }
+/* Rename one of your uploads (also moves its favorite, scores and settings to the new name) */
+async function renameMine(oldT,newT,extra){
+  newT=String(newT||'').replace(/\s+/g,' ').trim().slice(0,80);const cur=MINE.find(x=>x.title===oldT);if(!cur||!newT)return oldT;
+  let t=newT,n=2;while(t!==oldT&&(MINE.some(x=>x.title===t)))t=newT+' ('+(n++)+')';if(t===oldT&&!extra)return oldT;
+  const rawS={title:t,notes:cur.notes,added:cur.added||Date.now()};
+  for(const k of ['file','composer','info'])if(cur[k])rawS[k]=cur[k];
+  if(extra){if(extra.composer&&!cur.composer)rawS.composer=extra.composer;if(extra.info&&!cur.info)rawS.info=extra.info;}
+  if(t!==oldT)await idb.del(oldT);
+  if(!await idb.put(rawS)){const all=store.get('mySongs',[]).filter(x=>x.title!==oldT);all.push(rawS);store.set('mySongs',all);}
+  else store.set('mySongs',store.get('mySongs',[]).filter(x=>x.title!==oldT));
+  const ok='my:'+oldT,nk='my:'+t;
+  if(ok!==nk){
+    const f=store.get('favs',[]);if(f.includes(ok))store.set('favs',f.map(k=>k===ok?nk:k));
+    store.set('recent',store.get('recent',[]).map(k=>k===ok?nk:k));
+    const pr=store.get('songPrefs',{});if(pr[ok]){pr[nk]=pr[ok];delete pr[ok];store.set('songPrefs',pr);}
+    const sc=store.get('scores',{});let ch=false;for(const k of Object.keys(sc))if(k.startsWith(ok+'|')){sc[nk+k.slice(ok.length)]=sc[k];delete sc[k];ch=true;}if(ch){store.set('scores',sc);SCORE_CACHE=null;}
+  }
+  const i=MINE.indexOf(cur),mo=mineObj(rawS);if(i>=0)MINE[i]=mo;else MINE.push(mo);
+  return t;
+}
+const mineText=s=>(s.title+' '+(s.composer||'')+' '+(s.file||'')+' '+(s.info||'')).toLowerCase();
 function renderMyList(){
   const box=$('myList');if(!box)return;const q=$('mySearch').value.trim().toLowerCase();
   $('myCount').textContent='('+MINE.length+')';box.textContent='';
-  MINE.filter(s=>!q||s.title.toLowerCase().includes(q)).sort((a,b)=>a.title.localeCompare(b.title)).slice(0,300).forEach(s=>{
-    const r=document.createElement('div');r.className='myrow';const t=document.createElement('span');t.textContent=s.title;
+  const list=MINE.filter(s=>!q||mineText(s).includes(q)).sort((a,b)=>a.title.localeCompare(b.title));
+  const unt=MINE.filter(s=>/^Untitled – /.test(s.title)).length;
+  if(unt&&!q){const n=document.createElement('p');n.className='muted';n.textContent=unt+' upload'+(unt===1?' has':'s have')+' no name inside the file, so '+(unt===1?'it is':'they are')+' called “Untitled”. Tap Rename to name '+(unt===1?'it':'them')+'. Type “untitled” in the search box to list them.';box.append(n);}
+  list.slice(0,300).forEach(s=>{
+    const r=document.createElement('div');r.className='myrow';
+    const t=document.createElement('span');t.className='mytitle';t.textContent=s.title;
+    const sub=document.createElement('small');sub.className='muted';sub.textContent=[s.composer,s.info&&s.info!==s.composer?s.info:''].filter(Boolean).join(' · ').slice(0,140);if(sub.textContent){t.append(document.createElement('br'),sub);}
     const play=document.createElement('button');play.className='small';play.textContent='Open';play.onclick=()=>{audio();openSong(MINE.find(x=>x.title===s.title));};
+    const ren=document.createElement('button');ren.className='small';ren.textContent='Rename';
+    ren.onclick=()=>{
+      const inp=document.createElement('input');inp.type='text';inp.className='renin';inp.value=/^Untitled – /.test(s.title)?'':s.title;inp.placeholder='Song name';inp.setAttribute('aria-label','New name for '+s.title);
+      const save=document.createElement('button');save.className='small';save.textContent='Save';
+      const cancel=document.createElement('button');cancel.className='small';cancel.textContent='Cancel';
+      const doSave=async()=>{const v=inp.value.trim();if(!v||v===s.title){renderMyList();return;}save.disabled=true;const nt=await renameMine(s.title,v);toast('Renamed to “'+nt+'”');renderMyList();songList();};
+      save.onclick=doSave;cancel.onclick=renderMyList;inp.onkeydown=e=>{if(e.key==='Enter')doSave();if(e.key==='Escape')renderMyList();};
+      r.textContent='';r.append(inp,save,cancel);inp.focus();
+    };
     const del=document.createElement('button');del.className='small';del.textContent='Delete';
     del.onclick=async()=>{if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Tap again';setTimeout(()=>{del.dataset.sure='';del.textContent='Delete';},3000);return;}
       await idb.del(s.title);store.set('mySongs',store.get('mySongs',[]).filter(x=>x.title!==s.title));MINE=MINE.filter(x=>x.title!==s.title);renderMyList();songList();};
-    r.append(t,play,del);box.append(r);
+    r.append(t,play,ren,del);box.append(r);
   });
+  if(list.length>300){const n=document.createElement('p');n.className='muted';n.textContent='Showing 300 of '+list.length+'. Use the search box to find the rest.';box.append(n);}
 }
 
 /* ---------- Sound: piano tone and plucked guitar string, both made in the browser ---------- */
@@ -637,6 +714,7 @@ function audio(){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC) return null;
     ac=new AC();master=ac.createGain();master.gain.value=.8;
     const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination);
+    setTimeout(loadPiano,0);
   }
   if(ac.state!=='running') ac.resume();
   return ac;
@@ -658,6 +736,31 @@ function pluckBuffer(m){
   for(let i=0;i<len;i++){const cur=ring[idx];const nxt=ring[(idx+1)%N];const v=damp*.5*(cur+nxt);ring[idx]=v;d[i]=cur*.5+prev*.5;prev=cur;idx=(idx+1)%N;}
   ksCache.set(m,buf);return buf;
 }
+/* ---------- Grand piano: real recordings of a Yamaha C5 grand (Salamander Grand Piano, CC BY 3.0) ----------
+   sounds/piano.js holds 30 short recordings (one every 3 keys). Each key plays the nearest recording,
+   tuned up or down a little. Until they are ready (or if the file is missing) the old built-in tone is used. */
+const PIANO={bufs:new Map(),keys:[],state:'idle'};
+function loadPiano(){
+  if(PIANO.state!=='idle')return;PIANO.state='loading';
+  const go=async()=>{
+    const src=window.PIANO_SAMPLES;if(!src){PIANO.state='failed';return;}
+    const a=audio();if(!a){PIANO.state='failed';return;}
+    /* middle of the keyboard first, so the notes you hear most are ready soonest */
+    const order=Object.keys(src).map(Number).sort((x,y)=>Math.abs(x-62)-Math.abs(y-62));
+    for(const m of order){
+      try{
+        const bin=atob(src[m]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+        const buf=await new Promise((ok,no)=>{const r=a.decodeAudioData(u.buffer,ok,no);if(r&&r.then)r.then(ok,no);});
+        PIANO.bufs.set(m,buf);PIANO.keys=[...PIANO.bufs.keys()].sort((x,y)=>x-y);
+      }catch(e){}
+      await new Promise(r=>setTimeout(r,0));
+    }
+    delete window.PIANO_SAMPLES;PIANO.state=PIANO.bufs.size?'ready':'failed';
+  };
+  if(window.PIANO_SAMPLES){go();return;}
+  const sc=document.createElement('script');sc.src='sounds/piano.js';sc.onload=go;sc.onerror=()=>{PIANO.state='failed';};document.head.append(sc);
+}
+function nearestSample(m){let best=null,bd=99;for(const k of PIANO.keys){const d=Math.abs(k-m);if(d<bd){bd=d;best=k;}}return bd<=4?best:null;}
 /* start a note now (or after delay); returns a handle with stop() for held keys */
 function noteOn(m,{delay=0,dur=null,vol=.22,kind=S.inst}={}){
   const a=audio();if(!a) return {stop(){}};
@@ -666,6 +769,10 @@ function noteOn(m,{delay=0,dur=null,vol=.22,kind=S.inst}={}){
   if(kind==='guitar'){
     const s=a.createBufferSource();s.buffer=pluckBuffer(m);s.connect(g);g.gain.value=vol*1.6;s.start(t);nodes.push(s);
     if(dur!=null){g.gain.setValueAtTime(vol*1.6,t+Math.max(.15,dur));g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.15,dur)+.25);s.stop(t+Math.max(.15,dur)+.3);}
+  }else if(SET.grand!==false&&nearestSample(m)!==null){
+    const k=nearestSample(m),src=a.createBufferSource();src.buffer=PIANO.bufs.get(k);src.playbackRate.value=Math.pow(2,(m-k)/12);
+    const pv=vol*4.5;g.gain.setValueAtTime(pv,t);src.connect(g);src.start(t);nodes.push(src);
+    if(dur!=null){const end=t+Math.max(.25,dur);g.gain.setValueAtTime(pv,end);g.gain.setTargetAtTime(.0001,end,.12);src.stop(end+1);}
   }else{
     const f=freq(m),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(9000,f*8);lp.connect(g);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);
@@ -1385,7 +1492,7 @@ function songList(){
   const box=$('songs');box.textContent='';
   const q=$('search').value.trim().toLowerCase();
   let all=allSongs();
-  if(q) all=all.filter(s=>(s.title+' '+(s.composer||'')+' '+(s.genre||'')).toLowerCase().includes(q));
+  if(q) all=all.filter(s=>(s.title+' '+(s.composer||'')+' '+(s.genre||'')+(s.mine?' '+(s.file||'')+' '+(s.info||''):'')).toLowerCase().includes(q));
   if(levelFilter!=='All') all=all.filter(s=>s.level===levelFilter||(levelFilter==='Easy'&&s.level==='Beginner'));
   const open=s=>()=>{audio();openSong(s);};
   const flat=(list,label)=>{
@@ -1426,7 +1533,7 @@ function renderMe(){
   const sc=store.get('scores',{});const n3=Object.values(sc).filter(s=>s.stars===3).length;
   const done=store.get('done',{});
   $('stats').innerHTML='<span class="stat"><b>'+Math.round(td)+'</b><small>minutes today</small></span><span class="stat"><b>'+Math.round(total)+'</b><small>minutes in total</small></span><span class="stat"><b>'+Object.keys(sc).length+'</b><small>songs scored</small></span><span class="stat"><b>'+n3+'</b><small>3-star songs</small></span><span class="stat"><b>'+Object.keys(done).length+'</b><small>lessons done</small></span>';
-  $('setOctave').checked=SET.octave;$('setAny').checked=SET.any;$('setNames').checked=SET.names;
+  $('setOctave').checked=SET.octave;$('setAny').checked=SET.any;$('setNames').checked=SET.names;$('setGrand').checked=SET.grand!==false;
 }
 
 /* ---------- Backup ---------- */
@@ -1486,7 +1593,7 @@ $('folder').onchange=async e=>{await importFiles(e.target.files);e.target.value=
 $('mySearch').oninput=renderMyList;
 $('dedupe').onclick=async()=>{
   const keepT=new Map(),keepF=new Set(),gone=[];
-  for(const s of MINE.slice().sort((a,b)=>(a.added||0)-(b.added||0))){const nt=normTitle(s.title),fp=fingerprint(s.notes);if((nt&&keepT.has(nt))||keepF.has(fp)){gone.push(s.title);continue;}keepT.set(nt,1);keepF.add(fp);}
+  for(const s of MINE.slice().sort((a,b)=>(a.added||0)-(b.added||0))){const fp=fingerprint(s.notes);if(keepF.has(fp)){gone.push(s.title);continue;}keepF.add(fp);}
   for(const t of gone) await idb.del(t);
   store.set('mySongs',store.get('mySongs',[]).filter(x=>!gone.includes(x.title)));
   MINE=MINE.filter(x=>!gone.includes(x.title));renderMyList();songList();renderShelves();
@@ -1502,6 +1609,7 @@ $('refC').onclick=()=>noteOn(60,{dur:2.5,kind:'piano',vol:.3});
 $('setOctave').onchange=e=>{SET.octave=e.target.checked;saveSet();};
 $('setAny').onchange=e=>{SET.any=e.target.checked;saveSet();};
 $('setNames').onchange=e=>{SET.names=e.target.checked;saveSet();};
+$('setGrand').onchange=e=>{SET.grand=e.target.checked;saveSet();if(SET.grand)loadPiano();tone(60,.6);};
 $('exportBtn').onclick=exportBackup;
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value='';};
@@ -1518,6 +1626,8 @@ loadMine().then(()=>{pick(S.inst);});
 requestAnimationFrame(frame);
 /* test hook used by the automated checks */
 window.__app={S,SET,heard,press,release,openSong,allSongs,LIB,detectPitch,hearsSet,chromaOf,arrange,showView,seekTo,home};
+window.__pianoState=()=>PIANO.state+':'+PIANO.bufs.size;
+window.__pianoState=()=>PIANO.state+":"+PIANO.bufs.size;
 </script>
 </body>
 </html>

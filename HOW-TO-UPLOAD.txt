@@ -1,22 +1,24 @@
-My Music Teacher - music.3 (Dec 15, 2026)
+My Music Teacher - music.4 (Dec 15, 2026)
 
 HOW TO UPLOAD
-Upload everything in this zip to your GitHub repository, replacing music.2's files and keeping "songs" as a folder:
-  index.html, manifest.webmanifest, icon-180.png, icon-192.png, icon-512.png, songs/  (pack0.js to pack31.js + index.js)
+Upload everything in this zip to your GitHub repository, replacing music.3's files. Keep "songs" and
+"sounds" as folders:
+  index.html, manifest.webmanifest, icon-180.png, icon-192.png, icon-512.png,
+  songs/  (index.js + pack0.js to pack31.js)
+  sounds/ (piano.js)   <- NEW, this is the grand piano
 Your progress and uploaded songs stay on your phone.
 
-NEW IN music.3
-- Christmas shelf (first chip on the Songs page): 58 carols on piano, 66 on guitar.
-  New: Jingle Bells (verse + chorus), Deck the Halls, We Wish You a Merry Christmas, We Three Kings, each with
-  a left-hand part and a guitar chord version. Library carols now show their real names: O Little Town of
-  Bethlehem, Hark! The Herald Angels Sing, Joy to the World, O Come All Ye Faithful, Away in a Manger,
-  In the Bleak Midwinter, What Child Is This, The First Noel, Silent Night, O Holy Night and more.
-- 1,351 songs from OpenScore Lieder (CC0): classical songs for voice and piano, played as sung melody in
-  the right hand and the piano's bass in the left. New "Art songs" genre.
-- 15 more Mutopia pieces (Chopin, Scriabin, Rachmaninoff, Beethoven and 3 Christmas carols).
-- Library total: 2,947 songs, every one with its licence on the Me > Credits screen.
-- Uploads: duplicates (same name or same notes as a song already in the app) are skipped automatically,
-  and "Manage my uploads" has a Remove duplicates button.
-
-NOTE: the 4 typed-in carols (Jingle Bells, Deck the Halls, We Wish You, We Three Kings) were written in from the
-public-domain tunes, not converted from a file. If a note sounds wrong, tell me which bar.
+NEW IN music.4
+- Real song names for your uploads. The app now reads the name stored inside each MIDI file (track name,
+  text and karaoke title), plus the composer and copyright line, instead of using random file names like
+  339399jdjd3w9r9d.mid. Generic names like "Track 1" or "Piano" are ignored.
+- If a file has no name inside it, the song is called "Untitled - <file name>".
+- Rename: Songs page > My uploaded songs > Manage my uploads > Rename. Favorites, stars and settings
+  move with the new name.
+- Already uploaded songs with random names? Upload the same files again. Each one is skipped as a duplicate,
+  but gets its real name from inside the file.
+- Search now finds words written inside your MIDI files too (composer, copyright, lyrics, file name).
+- Duplicates are now songs with exactly the same notes. Two different versions with the same name are both kept.
+- Grand piano sound: real recordings of a Yamaha C5 concert grand (Salamander Grand Piano by Alexander
+  Holm, CC BY 3.0). It is stored inside the app, so it works offline. Me > Listening settings has a switch
+  back to the old simple tone.
